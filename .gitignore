@@ -1,0 +1,29 @@
+# Generated simulation and synthesis files
+build/
+*.out
+*.vcd
+*.fst
+*.lxt
+*.log
+
+# Vivado generated files
+.Xil/
+*.jou
+*.str
+*.runs/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.sim/
+
+# Quartus generated files
+db/
+incremental_db/
+output_files/
+*.qws
+
+# Editor and operating-system files
+.DS_Store
+*~
+*.swp

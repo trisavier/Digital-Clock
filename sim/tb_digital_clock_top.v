@@ -1,0 +1,573 @@
+// =============================================================================
+// Module  : tb_digital_clock_top
+// Project : 24-Hour Digital Clock with Alarm
+// Author  : IC Design Project
+// Description:
+//   Self-checking testbench for digital_clock_top.
+//   Uses CLK_FREQ_HZ=100 so each simulated second = 100 clock cycles.
+//   DEBOUNCE_MS=0 bypasses the debounce stage.
+//
+//   Button press simulation:
+//     Buttons are directly assigned (no pass-by-reference task).
+//     Each press holds the button HIGH for 4 clock cycles, then releases.
+//     After release, 4 more cycles are waited for the pulse to propagate.
+//
+//   Test cases:
+//     TC1  : Reset behaviour
+//     TC2  : Automatic second counting
+//     TC3  : Second rollover 00:00:59 → 00:01:00
+//     TC4  : Minute rollover 00:59:59 → 01:00:00
+//     TC5  : Day rollover 23:59:59 → 00:00:00
+//     TC6  : Manual hour increment (SET_TIME_HOUR)
+//     TC7  : Manual minute increment (SET_TIME_MINUTE)
+//     TC8  : Alarm hour setting (SET_ALARM_HOUR)
+//     TC9  : Alarm minute setting (SET_ALARM_MINUTE)
+//     TC10 : Alarm enable toggle
+//     TC11 : Alarm does NOT fire when disabled
+//     TC12 : Alarm fires at correct time when enabled
+//     TC13 : btn_stop stops the ringing alarm
+//     TC14 : Alarm does NOT re-trigger in same minute after STOP
+//     TC15 : Alarm CAN re-trigger at next occurrence
+//     TC16 : Alarm automatically stops after 60 seconds
+//     TC17 : Four-digit display outputs the correct HH:MM codes
+//     TC18 : Debounce rejects a short glitch and accepts a stable press
+// =============================================================================
+
+`timescale 1ns/1ps
+
+module tb_digital_clock_top;
+
+    // =========================================================================
+    // Simulation parameters
+    // =========================================================================
+    localparam CLK_FREQ_HZ  = 100;
+    localparam SCAN_FREQ_HZ = 10;
+    localparam DEBOUNCE_MS  = 0;
+    localparam CLK_PERIOD   = 10;   // 10 ns
+
+    // =========================================================================
+    // DUT ports
+    // =========================================================================
+    reg        clk;
+    reg        reset_n;
+    reg        btn_mode;
+    reg        btn_next;
+    reg        btn_up;
+    reg        btn_stop;
+    reg        btn_alarm_enable;
+
+    wire [6:0] seg;
+    wire [3:0] an;
+    wire       dp;
+    wire       alarm_out;
+    wire       alarm_enabled_led;
+    reg        dp_before;
+
+    // =========================================================================
+    // DUT instantiation
+    // =========================================================================
+    digital_clock_top #(
+        .CLK_FREQ_HZ  (CLK_FREQ_HZ),
+        .SCAN_FREQ_HZ (SCAN_FREQ_HZ),
+        .DEBOUNCE_MS  (DEBOUNCE_MS)
+    ) dut (
+        .clk              (clk),
+        .reset_n          (reset_n),
+        .btn_mode         (btn_mode),
+        .btn_next         (btn_next),
+        .btn_up           (btn_up),
+        .btn_stop         (btn_stop),
+        .btn_alarm_enable (btn_alarm_enable),
+        .seg              (seg),
+        .an               (an),
+        .dp               (dp),
+        .alarm_out        (alarm_out),
+        .alarm_enabled_led(alarm_enabled_led)
+    );
+
+    // Separate conditioner instance used to verify real debounce behaviour.
+    // At 1 kHz and 3 ms, the input must remain stable for 3 clock cycles.
+    reg  db_btn;
+    wire db_pulse;
+    integer db_pulse_count;
+
+    button_conditioner #(
+        .CLK_FREQ_HZ (1_000),
+        .DEBOUNCE_MS (3)
+    ) u_debounce_check (
+        .clk       (clk),
+        .reset_n   (reset_n),
+        .btn_in    (db_btn),
+        .btn_pulse (db_pulse)
+    );
+
+    always @(posedge clk) begin
+        if (!reset_n)
+            db_pulse_count = 0;
+        else if (db_pulse)
+            db_pulse_count = db_pulse_count + 1;
+    end
+
+    // =========================================================================
+    // Hierarchical references to internal state
+    // =========================================================================
+    wire [4:0] tb_hh       = dut.u_time.hh;
+    wire [5:0] tb_mm       = dut.u_time.mm;
+    wire [5:0] tb_ss       = dut.u_time.ss;
+    wire [4:0] tb_alarm_hh = dut.u_alarm_reg.alarm_hh;
+    wire [5:0] tb_alarm_mm = dut.u_alarm_reg.alarm_mm;
+    wire       tb_alarm_en = dut.u_alarm_reg.alarm_en;
+    wire [2:0] tb_state    = dut.u_fsm.state;
+
+    // =========================================================================
+    // Clock
+    // =========================================================================
+    initial clk = 0;
+    always #(CLK_PERIOD/2) clk = ~clk;
+
+    // =========================================================================
+    // Pass/Fail counters
+    // =========================================================================
+    integer pass_count;
+    integer fail_count;
+
+    initial begin
+        pass_count = 0;
+        fail_count = 0;
+    end
+
+    // =========================================================================
+    // Task: check — compare actual vs expected, print PASS or FAIL
+    // =========================================================================
+    task check;
+        input [63:0]  actual;
+        input [63:0]  expected;
+        input [8*40:1] label;
+        begin
+            if (actual === expected) begin
+                $display("[PASS] %-30s got=%0d", label, actual);
+                pass_count = pass_count + 1;
+            end else begin
+                $display("[FAIL] %-30s expected=%0d  got=%0d", label, expected, actual);
+                fail_count = fail_count + 1;
+            end
+        end
+    endtask
+
+    // =========================================================================
+    // Macro-style tasks for each button
+    // With DEBOUNCE_MS=0, the sync chain is 2 FFs.
+    // Hold button high for 5 cycles, release, wait 5 more cycles.
+    // =========================================================================
+    task press_mode;
+        begin
+            @(posedge clk); #1; btn_mode = 1;
+            repeat(5) @(posedge clk);
+            #1; btn_mode = 0;
+            repeat(5) @(posedge clk);
+        end
+    endtask
+
+    task press_up;
+        begin
+            @(posedge clk); #1; btn_up = 1;
+            repeat(5) @(posedge clk);
+            #1; btn_up = 0;
+            repeat(5) @(posedge clk);
+        end
+    endtask
+
+    task press_next;
+        begin
+            @(posedge clk); #1; btn_next = 1;
+            repeat(5) @(posedge clk);
+            #1; btn_next = 0;
+            repeat(5) @(posedge clk);
+        end
+    endtask
+
+    task press_stop;
+        begin
+            @(posedge clk); #1; btn_stop = 1;
+            repeat(5) @(posedge clk);
+            #1; btn_stop = 0;
+            repeat(5) @(posedge clk);
+        end
+    endtask
+
+    task press_alarm_en;
+        begin
+            @(posedge clk); #1; btn_alarm_enable = 1;
+            repeat(5) @(posedge clk);
+            #1; btn_alarm_enable = 0;
+            repeat(5) @(posedge clk);
+        end
+    endtask
+
+    // =========================================================================
+    // Task: wait_seconds — advance N simulated seconds (N × CLK_FREQ_HZ cycles)
+    // =========================================================================
+    task wait_seconds;
+        input integer n;
+        begin
+            repeat(n * CLK_FREQ_HZ) @(posedge clk);
+        end
+    endtask
+
+    // =========================================================================
+    // Task: do_reset — apply reset and release all buttons
+    // =========================================================================
+    task do_reset;
+        begin
+            reset_n          = 0;
+            btn_mode         = 0;
+            btn_next         = 0;
+            btn_up           = 0;
+            btn_stop         = 0;
+            btn_alarm_enable = 0;
+            db_btn            = 0;
+            repeat(6) @(posedge clk);
+            reset_n = 1;
+            repeat(4) @(posedge clk);
+        end
+    endtask
+
+    // =========================================================================
+    // Task: force_time — fast-forward internal time registers
+    // =========================================================================
+    task force_time;
+        input [4:0] fhh;
+        input [5:0] fmm;
+        input [5:0] fss;
+        begin
+            force dut.u_time.hh = fhh;
+            force dut.u_time.mm = fmm;
+            force dut.u_time.ss = fss;
+            repeat(2) @(posedge clk);
+            release dut.u_time.hh;
+            release dut.u_time.mm;
+            release dut.u_time.ss;
+            repeat(2) @(posedge clk);
+        end
+    endtask
+
+    // =========================================================================
+    // Task: nav_to_state — navigate FSM to target state from NORMAL (state 0)
+    // btn_mode changes the mode group; btn_next selects hour/minute.
+    // =========================================================================
+    task nav_to_state;
+        input [2:0] target;
+        begin
+            // First make sure we are in NORMAL (state 0)
+            while (tb_state != 3'd0) begin
+                press_mode;
+            end
+            case (target)
+                3'd0: begin end
+                3'd1: press_mode;
+                3'd2: begin press_mode; press_next; end
+                3'd3: begin press_mode; press_mode; end
+                3'd4: begin press_mode; press_mode; press_next; end
+                default: begin end
+            endcase
+        end
+    endtask
+
+    // Wait for a requested active-low digit select. The guard prevents a
+    // malformed display scanner from hanging the entire testbench.
+    task wait_for_an;
+        input [3:0] expected_an;
+        integer guard;
+        begin
+            guard = 0;
+            while ((an !== expected_an) && (guard < 50)) begin
+                @(posedge clk); #1;
+                guard = guard + 1;
+            end
+        end
+    endtask
+
+    // =========================================================================
+    // VCD dump
+    // =========================================================================
+    initial begin
+        $dumpfile("sim/tb_digital_clock_top.vcd");
+        $dumpvars(0, tb_digital_clock_top);
+    end
+
+    // =========================================================================
+    // MAIN TEST SEQUENCE
+    // =========================================================================
+    initial begin
+        $display("============================================================");
+        $display("  Digital Clock Testbench — Starting");
+        $display("  CLK_FREQ_HZ=%0d  DEBOUNCE_MS=%0d", CLK_FREQ_HZ, DEBOUNCE_MS);
+        $display("============================================================");
+
+        // ---------------------------------------------------------------------
+        // TC1: Reset
+        // After reset: hh=0, mm=0, ss=0, alarm_hh=6, alarm_mm=0, alarm_en=0
+        // ---------------------------------------------------------------------
+        $display("\n--- TC1: Reset behaviour ---");
+        do_reset;
+        check(tb_hh,       5'd0,  "TC1 hh=0");
+        check(tb_mm,       6'd0,  "TC1 mm=0");
+        check(tb_ss,       6'd0,  "TC1 ss=0");
+        check(tb_alarm_hh, 5'd6,  "TC1 alarm_hh=6");
+        check(tb_alarm_mm, 6'd0,  "TC1 alarm_mm=0");
+        check(tb_alarm_en, 1'b0,  "TC1 alarm_en=0");
+        check(alarm_out,   1'b0,  "TC1 alarm_out=0");
+
+        // ---------------------------------------------------------------------
+        // TC2: Automatic second counting (3 seconds)
+        // ---------------------------------------------------------------------
+        $display("\n--- TC2: Automatic second counting ---");
+        do_reset;
+        wait_seconds(3);
+        check(tb_ss, 6'd3, "TC2 ss=3 after 3s");
+
+        // ---------------------------------------------------------------------
+        // TC3: 00:00:59 → 00:01:00
+        // ---------------------------------------------------------------------
+        $display("\n--- TC3: Second rollover 00:00:59 -> 00:01:00 ---");
+        do_reset;
+        force_time(0, 0, 59);
+        wait_seconds(1);
+        @(posedge clk);
+        check(tb_ss, 6'd0, "TC3 ss=0");
+        check(tb_mm, 6'd1, "TC3 mm=1");
+        check(tb_hh, 5'd0, "TC3 hh=0");
+
+        // ---------------------------------------------------------------------
+        // TC4: 00:59:59 → 01:00:00
+        // ---------------------------------------------------------------------
+        $display("\n--- TC4: Minute rollover 00:59:59 -> 01:00:00 ---");
+        do_reset;
+        force_time(0, 59, 59);
+        wait_seconds(1);
+        @(posedge clk);
+        check(tb_ss, 6'd0, "TC4 ss=0");
+        check(tb_mm, 6'd0, "TC4 mm=0");
+        check(tb_hh, 5'd1, "TC4 hh=1");
+
+        // ---------------------------------------------------------------------
+        // TC5: 23:59:59 → 00:00:00
+        // ---------------------------------------------------------------------
+        $display("\n--- TC5: Day rollover 23:59:59 -> 00:00:00 ---");
+        do_reset;
+        force_time(23, 59, 59);
+        wait_seconds(1);
+        @(posedge clk);
+        check(tb_ss, 6'd0, "TC5 ss=0");
+        check(tb_mm, 6'd0, "TC5 mm=0");
+        check(tb_hh, 5'd0, "TC5 hh=0");
+
+        // ---------------------------------------------------------------------
+        // TC6: Manual hour increment in SET_TIME_HOUR (state 1)
+        // Press mode 1x → state=SET_TIME_HOUR
+        // Press up 3x → hh = 3
+        // ---------------------------------------------------------------------
+        $display("\n--- TC6: Manual hour increment (SET_TIME_HOUR) ---");
+        do_reset;
+        nav_to_state(3'd1);    // → SET_TIME_HOUR
+        check(tb_state, 3'd1, "TC6 state=SET_TIME_HOUR");
+        press_up; press_up; press_up;
+        check(tb_hh, 5'd3, "TC6 hh=3");
+
+        // ---------------------------------------------------------------------
+        // TC7: Manual minute increment in SET_TIME_MINUTE (state 2)
+        // Already at state 1; press next → state 2
+        // Press up 5x → mm = 5
+        // ---------------------------------------------------------------------
+        $display("\n--- TC7: Manual minute increment (SET_TIME_MINUTE) ---");
+        press_next;             // → SET_TIME_MINUTE (state 2)
+        check(tb_state, 3'd2, "TC7 state=SET_TIME_MINUTE");
+        repeat(5) press_up;
+        check(tb_mm, 6'd5, "TC7 mm=5");
+
+        // ---------------------------------------------------------------------
+        // TC8: Alarm hour setting in SET_ALARM_HOUR (state 3)
+        // Default alarm_hh=6. Press up 2x → alarm_hh = 8
+        // ---------------------------------------------------------------------
+        $display("\n--- TC8: Alarm hour setting (SET_ALARM_HOUR) ---");
+        press_mode;             // → SET_ALARM_HOUR (state 3)
+        check(tb_state, 3'd3, "TC8 state=SET_ALARM_HOUR");
+        press_up; press_up;
+        check(tb_alarm_hh, 5'd8, "TC8 alarm_hh=8");
+
+        // ---------------------------------------------------------------------
+        // TC9: Alarm minute setting in SET_ALARM_MINUTE (state 4)
+        // Press up 10x → alarm_mm = 10
+        // Then press mode → back to NORMAL (state 0)
+        // ---------------------------------------------------------------------
+        $display("\n--- TC9: Alarm minute setting (SET_ALARM_MINUTE) ---");
+        press_next;             // → SET_ALARM_MINUTE (state 4)
+        check(tb_state, 3'd4, "TC9 state=SET_ALARM_MINUTE");
+        repeat(10) press_up;
+        check(tb_alarm_mm, 6'd10, "TC9 alarm_mm=10");
+        press_mode;             // → NORMAL (state 0)
+        check(tb_state, 3'd0, "TC9 state=NORMAL");
+
+        // ---------------------------------------------------------------------
+        // TC10: Alarm enable toggle
+        // ---------------------------------------------------------------------
+        $display("\n--- TC10: Alarm enable toggle ---");
+        do_reset;
+        check(tb_alarm_en, 1'b0, "TC10 initial off");
+        press_alarm_en;
+        check(tb_alarm_en, 1'b1, "TC10 toggled on");
+        check(alarm_enabled_led, 1'b1, "TC10 status LED on");
+        press_alarm_en;
+        check(tb_alarm_en, 1'b0, "TC10 toggled off again");
+        check(alarm_enabled_led, 1'b0, "TC10 status LED off");
+
+        // ---------------------------------------------------------------------
+        // TC11: Alarm does NOT fire when alarm_en = 0
+        // Set alarm to 08:10, leave alarm_en=0, set time to 08:10:00
+        // ---------------------------------------------------------------------
+        $display("\n--- TC11: Alarm off - no fire ---");
+        do_reset;
+        // Alarm at 08:10
+        nav_to_state(3'd3);    // SET_ALARM_HOUR (hh default=6, need 8: +2)
+        press_up; press_up;    // alarm_hh = 8
+        press_next;            // SET_ALARM_MINUTE
+        repeat(10) press_up;   // alarm_mm = 10
+        press_mode;            // NORMAL
+        // alarm_en stays 0
+        force_time(8, 10, 0);
+        wait_seconds(1);
+        check(alarm_out, 1'b0, "TC11 alarm_out=0 when disabled");
+
+        // ---------------------------------------------------------------------
+        // TC12: Alarm fires at correct time when enabled
+        // Same alarm 08:10, enable it, force time to 08:09:59, wait 1 second
+        // ---------------------------------------------------------------------
+        $display("\n--- TC12: Alarm fires at correct time ---");
+        do_reset;
+        // Set alarm to 08:10 (default alarm_hh=6, need 8)
+        nav_to_state(3'd3);
+        press_up; press_up;    // alarm_hh = 8
+        press_next;            // SET_ALARM_MINUTE
+        repeat(10) press_up;   // alarm_mm = 10
+        press_mode;            // NORMAL
+        // Enable alarm
+        press_alarm_en;
+        check(tb_alarm_en, 1'b1, "TC12 alarm_en=1");
+        // Force time to 08:09:59 and roll over to 08:10:00
+        force_time(8, 9, 59);
+        wait_seconds(1);
+        repeat(5) @(posedge clk);   // allow trigger logic to settle
+        check(alarm_out, 1'b1, "TC12 alarm_out=1 at 08:10");
+
+        // ---------------------------------------------------------------------
+        // TC13: btn_stop stops ringing alarm
+        // ---------------------------------------------------------------------
+        $display("\n--- TC13: btn_stop stops alarm ---");
+        press_stop;
+        repeat(2) @(posedge clk);
+        check(alarm_out, 1'b0, "TC13 alarm_out=0 after STOP");
+
+        // ---------------------------------------------------------------------
+        // TC14: Alarm does NOT re-trigger in same minute after STOP
+        // Still at 08:10:xx
+        // ---------------------------------------------------------------------
+        $display("\n--- TC14: No re-trigger in same minute ---");
+        wait_seconds(3);
+        check(alarm_out, 1'b0, "TC14 still 0 same minute");
+
+        // ---------------------------------------------------------------------
+        // TC15: Alarm CAN re-trigger at next occurrence (minute changes then
+        // we simulate the same HH:MM the next day)
+        // Step: advance minute to clear suppression, then go back to 08:09:59
+        // ---------------------------------------------------------------------
+        $display("\n--- TC15: Alarm re-triggers next occurrence ---");
+        // Change minute to clear suppression flag (mm != mm_prev)
+        force_time(8, 11, 0);
+        wait_seconds(1);
+        // Now simulate next-day 08:09:59 → 08:10:00
+        force_time(8, 9, 59);
+        wait_seconds(1);
+        repeat(5) @(posedge clk);
+        check(alarm_out, 1'b1, "TC15 alarm_out=1 next occurrence");
+        press_stop;   // clean up
+
+        // ---------------------------------------------------------------------
+        // TC16: Alarm automatically stops after 60 seconds
+        // Use the default alarm time 06:00 and start from 05:59:59.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC16: Automatic timeout after 60 seconds ---");
+        do_reset;
+        press_alarm_en;
+        force_time(5, 59, 59);
+        wait_seconds(1);
+        repeat(5) @(posedge clk);
+        check(alarm_out, 1'b1, "TC16 alarm starts at 06:00");
+        wait_seconds(59);
+        check(alarm_out, 1'b1, "TC16 rings through second 59");
+        wait_seconds(1);
+        repeat(2) @(posedge clk);
+        check(alarm_out, 1'b0, "TC16 stops at 60 seconds");
+
+        // ---------------------------------------------------------------------
+        // TC17: End-to-end display scan check for 12:34
+        // seg[6:0] uses active-low {a,b,c,d,e,f,g} coding.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC17: Display shows 12:34 ---");
+        do_reset;
+        force_time(12, 34, 0);
+        wait_for_an(4'b0111);
+        check({an, seg}, {4'b0111, 7'b100_1111}, "TC17 left digit=1");
+        wait_for_an(4'b1011);
+        check({an, seg}, {4'b1011, 7'b001_0010}, "TC17 second digit=2");
+        wait_for_an(4'b1101);
+        check({an, seg}, {4'b1101, 7'b000_0110}, "TC17 third digit=3");
+        wait_for_an(4'b1110);
+        check({an, seg}, {4'b1110, 7'b100_1100}, "TC17 right digit=4");
+        wait_for_an(4'b1011);
+        dp_before = dp;
+        wait_seconds(1);
+        wait_for_an(4'b1011);
+        check(dp, (dp_before ? 1'b0 : 1'b1), "TC17 dp toggles after 1s");
+
+        // ---------------------------------------------------------------------
+        // TC18: Debounce behaviour
+        // A 2-cycle glitch must be rejected; a longer press gives one pulse.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC18: Button debounce ---");
+        do_reset;
+        @(posedge clk); #1; db_btn = 1'b1;
+        repeat(2) @(posedge clk);
+        #1; db_btn = 1'b0;
+        repeat(8) @(posedge clk);
+        check(db_pulse_count, 0, "TC18 short glitch rejected");
+
+        @(posedge clk); #1; db_btn = 1'b1;
+        repeat(8) @(posedge clk);
+        #1; db_btn = 1'b0;
+        repeat(8) @(posedge clk);
+        check(db_pulse_count, 1, "TC18 stable press one pulse");
+
+        // =====================================================================
+        // Final summary
+        // =====================================================================
+        $display("\n============================================================");
+        $display("  Test Summary: %0d PASSED  %0d FAILED", pass_count, fail_count);
+        $display("============================================================");
+        if (fail_count == 0)
+            $display("  >>> ALL TESTS PASSED <<<");
+        else
+            $display("  >>> SOME TESTS FAILED — see details above <<<");
+
+        $finish;
+    end
+
+    // =========================================================================
+    // Watchdog: 1 simulated hour max
+    // =========================================================================
+    initial begin
+        #(CLK_PERIOD * CLK_FREQ_HZ * 3600);
+        $display("[TIMEOUT] Simulation exceeded maximum allowed time!");
+        $finish;
+    end
+
+endmodule
