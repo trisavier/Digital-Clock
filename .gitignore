@@ -2,6 +2,8 @@
 build/
 *.out
 *.vcd
+!sim/tb_digital_clock_top.out
+!sim/tb_digital_clock_top.vcd
 *.fst
 *.lxt
 *.log

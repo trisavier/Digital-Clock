@@ -27,16 +27,16 @@
 
 ## 1. Tổng quan dự án
 
-| Mục | Nội dung |
-|-----|----------|
-| Đề tài | Thiết kế và mô phỏng bộ điều khiển đồng hồ số 24 giờ tích hợp báo thức |
-| Ngôn ngữ | Verilog-2001 |
-| Clock mặc định | 50 MHz (tham số `CLK_FREQ_HZ`) |
-| Hiển thị | LED 7 đoạn 4 chữ số (HH:MM), dấu chấm đổi trạng thái mỗi giây |
-| Báo thức | 1 báo thức HH:MM, tự tắt sau 60 giây hoặc khi nhấn STOP |
-| Mô phỏng | Icarus Verilog 10+ / ModelSim / QuestaSim |
-| Synthesis | Xilinx Vivado / Intel Quartus Prime |
-| Kết quả TB | **18 test cases, 47/47 check points PASSED** |
+| Mục            | Nội dung                                                               |
+|:---------------|:-----------------------------------------------------------------------|
+| Đề tài         | Thiết kế và mô phỏng bộ điều khiển đồng hồ số 24 giờ tích hợp báo thức |
+| Ngôn ngữ       | Verilog-2001                                                           |
+| Clock mặc định | 50 MHz (tham số `CLK_FREQ_HZ`)                                         |
+| Hiển thị       | LED 7 đoạn 4 chữ số (HH:MM), dấu chấm đổi trạng thái mỗi giây          |
+| Báo thức       | 1 báo thức HH:MM, tự tắt sau 60 giây hoặc khi nhấn STOP                |
+| Mô phỏng       | Icarus Verilog 10+ / ModelSim / QuestaSim                              |
+| Synthesis      | Xilinx Vivado / Intel Quartus Prime                                    |
+| Kết quả TB     | **18 test cases, 47/47 check points PASSED**                           |
 
 ---
 
@@ -136,18 +136,18 @@ stateDiagram-v2
 
 ## 4. Mô tả module
 
-| Module | File | Chức năng |
-|--------|------|-----------|
-| `tick_generator` | `rtl/tick_generator.v` | Chia clock → `tick_1hz` (1 Hz) và `scan_tick` (~1 kHz). Dùng clock-enable, không tạo clock mới. |
-| `button_conditioner` | `rtl/button_conditioner.v` | 2-FF sync → debounce counter → rising-edge detector. Hỗ trợ `DEBOUNCE_MS=0` cho simulation. |
-| `time_counter` | `rtl/time_counter.v` | Đếm HH:MM:SS 24h tự động khi `count_en=1`. Hỗ trợ tăng thủ công `inc_hh`, `inc_mm`. |
-| `alarm_register` | `rtl/alarm_register.v` | Lưu `alarm_hh`, `alarm_mm`, `alarm_en`. Toggle enable qua `btn_alarm_enable_pulse`. |
-| `control_fsm` | `rtl/control_fsm.v` | FSM 5 trạng thái. `btn_mode` đổi nhóm chế độ, `btn_next` chọn giờ/phút và logic tổ hợp giải mã tín hiệu điều khiển. |
-| `alarm_controller` | `rtl/alarm_controller.v` | So sánh thời gian, quản lý `alarming`, timeout 60s, suppression sau STOP. |
-| `seven_segment_decoder` | `rtl/seven_segment_decoder.v` | Tổ hợp thuần túy: BCD 0–9 → mã 7 đoạn active-low. |
-| `display_driver` | `rtl/display_driver.v` | Quét 4 digit, gọi decoder, điều khiển `an[3:0]`; `dp` đổi trạng thái mỗi giây. |
-| `digital_clock_top` | `rtl/digital_clock_top.v` | Top-level: kết nối tất cả module, mux hiển thị giờ/báo thức theo mode. |
-| `tb_digital_clock_top` | `sim/tb_digital_clock_top.v` | Testbench tự kiểm tra 18 test case/47 điểm kiểm tra, dùng `CLK_FREQ_HZ=100`. |
+| Module                  | File                          | Chức năng                                                                                                           |
+|:------------------------|:------------------------------|:--------------------------------------------------------------------------------------------------------------------|
+| `tick_generator`        | `rtl/tick_generator.v`        | Chia clock → `tick_1hz` (1 Hz) và `scan_tick` (~1 kHz). Dùng clock-enable, không tạo clock mới.                     |
+| `button_conditioner`    | `rtl/button_conditioner.v`    | 2-FF sync → debounce counter → rising-edge detector. Hỗ trợ `DEBOUNCE_MS=0` cho simulation.                         |
+| `time_counter`          | `rtl/time_counter.v`          | Đếm HH:MM:SS 24h tự động khi `count_en=1`. Hỗ trợ tăng thủ công `inc_hh`, `inc_mm`.                                 |
+| `alarm_register`        | `rtl/alarm_register.v`        | Lưu `alarm_hh`, `alarm_mm`, `alarm_en`. Toggle enable qua `btn_alarm_enable_pulse`.                                 |
+| `control_fsm`           | `rtl/control_fsm.v`           | FSM 5 trạng thái. `btn_mode` đổi nhóm chế độ, `btn_next` chọn giờ/phút và logic tổ hợp giải mã tín hiệu điều khiển. |
+| `alarm_controller`      | `rtl/alarm_controller.v`      | So sánh thời gian, quản lý `alarming`, timeout 60s, suppression sau STOP.                                           |
+| `seven_segment_decoder` | `rtl/seven_segment_decoder.v` | Tổ hợp thuần túy: BCD 0–9 → mã 7 đoạn active-low.                                                                   |
+| `display_driver`        | `rtl/display_driver.v`        | Quét 4 digit, gọi decoder, điều khiển `an[3:0]`; `dp` đổi trạng thái mỗi giây.                                      |
+| `digital_clock_top`     | `rtl/digital_clock_top.v`     | Top-level: kết nối tất cả module, mux hiển thị giờ/báo thức theo mode.                                              |
+| `tb_digital_clock_top`  | `sim/tb_digital_clock_top.v`  | Testbench tự kiểm tra 18 test case/47 điểm kiểm tra, dùng `CLK_FREQ_HZ=100`.                                        |
 
 ---
 
@@ -155,33 +155,32 @@ stateDiagram-v2
 
 ### Đầu vào
 
-| Tên tín hiệu | Độ rộng | Hướng | Mô tả |
-|---|---|---|---|
-| `clk` | 1 | Input | Clock hệ thống (50 MHz mặc định) |
-| `reset_n` | 1 | Input | Reset đồng bộ, tích cực thấp |
-| `btn_mode` | 1 | Input | Chuyển chế độ FSM (raw, chưa debounce) |
-| `btn_next` | 1 | Input | Chuyển lựa chọn giữa trường giờ và phút trong chế độ cài đặt |
-| `btn_up` | 1 | Input | Tăng giá trị đang chỉnh |
-| `btn_stop` | 1 | Input | Dừng báo thức đang kêu |
-| `btn_alarm_enable` | 1 | Input | Toggle bật/tắt báo thức |
+| Tên tín hiệu       | Độ rộng | Hướng | Mô tả                                                        |
+|:-------------------|:--------|:------|:-------------------------------------------------------------|
+| `clk`              | 1       | Input | Clock hệ thống (50 MHz mặc định)                             |
+| `reset_n`          | 1       | Input | Reset đồng bộ, tích cực thấp                                 |
+| `btn_mode`         | 1       | Input | Chuyển chế độ FSM (raw, chưa debounce)                       |
+| `btn_next`         | 1       | Input | Chuyển lựa chọn giữa trường giờ và phút trong chế độ cài đặt |
+| `btn_up`           | 1       | Input | Tăng giá trị đang chỉnh                                      |
+| `btn_stop`         | 1       | Input | Dừng báo thức đang kêu                                       |
+| `btn_alarm_enable` | 1       | Input | Toggle bật/tắt báo thức                                      |
 
 ### Đầu ra
 
-| Tên tín hiệu | Độ rộng | Hướng | Mô tả |
-|---|---|---|---|
-| `seg[6:0]` | 7 | Output | Mã LED 7 đoạn active-low `{a,b,c,d,e,f,g}` |
-| `an[3:0]` | 4 | Output | Chọn digit active-low (one-hot inverted) |
-| `dp` | 1 | Output | Dấu chấm phân cách HH:MM, đổi trạng thái mỗi giây (active-low) |
-| `alarm_out` | 1 | Output | High khi báo thức đang kêu |
-| `alarm_enabled_led` | 1 | Output | High khi báo thức được bật |
-
+| Tên tín hiệu        | Độ rộng | Hướng  | Mô tả                                                          |
+|:--------------------|:--------|:-------|:---------------------------------------------------------------|
+| `seg[6:0]`          | 7       | Output | Mã LED 7 đoạn active-low `{a,b,c,d,e,f,g}`                     |
+| `an[3:0]`           | 4       | Output | Chọn digit active-low (one-hot inverted)                       |
+| `dp`                | 1       | Output | Dấu chấm phân cách HH:MM, đổi trạng thái mỗi giây (active-low) |
+| `alarm_out`         | 1       | Output | High khi báo thức đang kêu                                     |
+| `alarm_enabled_led` | 1       | Output | High khi báo thức được bật                                     |
 ### Parameters
 
-| Tên | Mặc định | Mô tả |
-|---|---|---|
-| `CLK_FREQ_HZ` | `50_000_000` | Tần số clock hệ thống (Hz) |
-| `SCAN_FREQ_HZ` | `1_000` | Tần số quét LED (Hz) |
-| `DEBOUNCE_MS` | `20` | Thời gian chống dội nút nhấn (ms) |
+| Tên            | Mặc định     | Mô tả                             |
+|:---------------|:-------------|:----------------------------------|
+| `CLK_FREQ_HZ`  | `50_000_000` | Tần số clock hệ thống (Hz)        |
+| `SCAN_FREQ_HZ` | `1_000`      | Tần số quét LED (Hz)              |
+| `DEBOUNCE_MS`  | `20`         | Thời gian chống dội nút nhấn (ms) |
 
 ---
 
@@ -298,22 +297,22 @@ run -all
 
 ## 9. Tín hiệu quan sát trên waveform
 
-| Nhóm | Tín hiệu | Mô tả | Định dạng |
-|------|---------|-------|-----------|
-| Clock | `clk` | Clock hệ thống | Digital |
-| Clock | `dut.u_tick_gen.tick_1hz` | Xung 1 Hz | Digital |
-| Thời gian | `tb_hh` | Giờ hiện tại | Unsigned decimal |
-| Thời gian | `tb_mm` | Phút hiện tại | Unsigned decimal |
-| Thời gian | `tb_ss` | Giây hiện tại | Unsigned decimal |
-| Báo thức | `tb_alarm_hh` | Giờ báo thức | Unsigned decimal |
-| Báo thức | `tb_alarm_mm` | Phút báo thức | Unsigned decimal |
-| Báo thức | `tb_alarm_en` | Cờ bật/tắt | Digital |
-| Báo thức | `alarm_out` | Báo thức đang kêu | Digital |
-| FSM | `tb_state` | Trạng thái FSM (0–4) | Unsigned decimal |
-| Buttons | `btn_mode`, `btn_next`, `btn_up`, `btn_stop`, `btn_alarm_enable` | Nút nhấn raw | Digital |
-| Hiển thị | `seg[6:0]` | Mã 7 đoạn | Hex |
-| Hiển thị | `an[3:0]` | Chọn digit | Binary |
-| Hiển thị | `dp` | Dấu chấm | Digital |
+| Nhóm      | Tín hiệu                                                         | Mô tả                | Định dạng        |
+|:----------|:-----------------------------------------------------------------|:---------------------|:-----------------|
+| Clock     | `clk`                                                            | Clock hệ thống       | Digital          |
+| Clock     | `dut.u_tick_gen.tick_1hz`                                        | Xung 1 Hz            | Digital          |
+| Thời gian | `tb_hh`                                                          | Giờ hiện tại         | Unsigned decimal |
+| Thời gian | `tb_mm`                                                          | Phút hiện tại        | Unsigned decimal |
+| Thời gian | `tb_ss`                                                          | Giây hiện tại        | Unsigned decimal |
+| Báo thức  | `tb_alarm_hh`                                                    | Giờ báo thức         | Unsigned decimal |
+| Báo thức  | `tb_alarm_mm`                                                    | Phút báo thức        | Unsigned decimal |
+| Báo thức  | `tb_alarm_en`                                                    | Cờ bật/tắt           | Digital          |
+| Báo thức  | `alarm_out`                                                      | Báo thức đang kêu    | Digital          |
+| FSM       | `tb_state`                                                       | Trạng thái FSM (0–4) | Unsigned decimal |
+| Buttons   | `btn_mode`, `btn_next`, `btn_up`, `btn_stop`, `btn_alarm_enable` | Nút nhấn raw         | Digital          |
+| Hiển thị  | `seg[6:0]`                                                       | Mã 7 đoạn            | Hex              |
+| Hiển thị  | `an[3:0]`                                                        | Chọn digit           | Binary           |
+| Hiển thị  | `dp`                                                             | Dấu chấm             | Digital          |
 
 ---
 
@@ -408,32 +407,32 @@ Chạy:
 
 ### Vivado — Utilization Report
 
-| Chỉ tiêu | Vị trí trong Vivado | Ý nghĩa |
-|---|---|---|
-| **LUT** | Utilization Report → Slice LUTs | Số Look-Up Table sử dụng |
-| **FF** | Utilization Report → Slice Registers | Số Flip-Flop sử dụng |
-| **BRAM** | Utilization Report → Block RAM | Thường = 0 với thiết kế này |
-| **IO** | Utilization Report → IO | Số chân I/O |
-| **Fmax** | Timing Summary → WNS | `Fmax = 1/(T_clk - WNS)` |
-| **Cảnh báo** | Messages → Critical Warnings | Latch, multi-driven, unresolved |
+| Chỉ tiêu     | Vị trí trong Vivado                  | Ý nghĩa                         |
+|:-------------|:-------------------------------------|:--------------------------------|
+| **LUT**      | Utilization Report → Slice LUTs      | Số Look-Up Table sử dụng        |
+| **FF**       | Utilization Report → Slice Registers | Số Flip-Flop sử dụng            |
+| **BRAM**     | Utilization Report → Block RAM       | Thường = 0 với thiết kế này     |
+| **IO**       | Utilization Report → IO              | Số chân I/O                     |
+| **Fmax**     | Timing Summary → WNS                 | `Fmax = 1/(T_clk - WNS)`        |
+| **Cảnh báo** | Messages → Critical Warnings         | Latch, multi-driven, unresolved |
 
 ### Quartus — Fitter / Timing Analyzer
 
-| Chỉ tiêu | Vị trí | Ý nghĩa |
-|---|---|---|
-| **LUT / LE** | Fitter Summary → Total logic elements | Tương đương LUT của Xilinx |
-| **FF** | Fitter Summary → Total registers | Số thanh ghi |
-| **Fmax** | TimeQuest → Slow 85C Model → Fmax | Tần số tối đa |
-| **Cảnh báo** | Messages panel | Cần lọc: no-driver, multi-driven |
+| Chỉ tiêu     | Vị trí                                | Ý nghĩa                          |
+|:-------------|:--------------------------------------|:---------------------------------|
+| **LUT / LE** | Fitter Summary → Total logic elements | Tương đương LUT của Xilinx       |
+| **FF**       | Fitter Summary → Total registers      | Số thanh ghi                     |
+| **Fmax**     | TimeQuest → Slow 85C Model → Fmax     | Tần số tối đa                    |
+| **Cảnh báo** | Messages panel                        | Cần lọc: no-driver, multi-driven |
 
 ### Giá trị tham khảo (ước tính với Basys3 xc7a35t)
 
-| Tài nguyên | Ước tính |
-|---|---|
-| LUT | ~80–150 |
-| FF | ~80–120 |
-| IO | 21 |
-| Fmax | > 100 MHz (thiết kế rất đơn giản) |
+| Tài nguyên | Ước tính                          |
+|:-----------|:----------------------------------|
+| LUT        | ~80–150                           |
+| FF         | ~80–120                           |
+| IO         | 21                                |
+| Fmax       | > 100 MHz (thiết kế rất đơn giản) |
 
 Các giá trị trên chỉ là ước tính, không thay thế báo cáo của Vivado/Quartus.
 Trước khi nộp, cần ghi lại số LUT, FF, WNS/Fmax và toàn bộ critical warning
@@ -450,26 +449,26 @@ yosys -p 'read_verilog rtl/*.v; hierarchy -check -top digital_clock_top; proc; o
 
 ## 13. Test case và kết quả mong đợi
 
-| TC | Mô tả | Điều kiện đầu vào | Kết quả mong đợi | Kết quả thực tế |
-|----|-------|-------------------|------------------|-----------------|
-| TC1 | Reset | `reset_n=0` | `hh=0, mm=0, ss=0, alarm_hh=6, alarm_mm=0, alarm_en=0, alarm_out=0` | ✅ PASS |
-| TC2 | Đếm giây tự động | Đợi 3 giây | `ss=3` | ✅ PASS |
-| TC3 | Cuộn giây | `00:00:59` → +1s | `00:01:00` | ✅ PASS |
-| TC4 | Cuộn phút | `00:59:59` → +1s | `01:00:00` | ✅ PASS |
-| TC5 | Cuộn ngày | `23:59:59` → +1s | `00:00:00` | ✅ PASS |
-| TC6 | Chỉnh giờ | SET_TIME_HOUR + `btn_up` × 3 | `hh=3` | ✅ PASS |
-| TC7 | Chỉnh phút | SET_TIME_MINUTE + `btn_up` × 5 | `mm=5` | ✅ PASS |
-| TC8 | Cài giờ báo thức | SET_ALARM_HOUR + `btn_up` × 2 | `alarm_hh=8` | ✅ PASS |
-| TC9 | Cài phút báo thức | SET_ALARM_MINUTE + `btn_up` × 10 | `alarm_mm=10` | ✅ PASS |
-| TC10 | Toggle báo thức | `btn_alarm_enable` × 2 | `alarm_en` và LED trạng thái: ON → OFF | ✅ PASS |
-| TC11 | Không kêu khi tắt | Giờ trùng, `alarm_en=0` | `alarm_out=0` | ✅ PASS |
-| TC12 | Kêu đúng giờ | Giờ trùng, `alarm_en=1`, `ss=0` | `alarm_out=1` | ✅ PASS |
-| TC13 | STOP dừng báo thức | `btn_stop` khi `alarm_out=1` | `alarm_out=0` | ✅ PASS |
-| TC14 | Không kêu lại cùng phút | Sau STOP, cùng phút | `alarm_out=0` | ✅ PASS |
-| TC15 | Kêu lại lần sau | Phút mới trùng giờ | `alarm_out=1` | ✅ PASS |
-| TC16 | Tự tắt sau 60 giây | Cho báo thức kêu đủ 60 xung `tick_1hz` | Còn kêu ở giây 59, tắt tại giây 60 | ✅ PASS |
-| TC17 | Hiển thị `12:34` | Quét lần lượt bốn anode và chờ 1 giây | `seg/an` đúng cho 1, 2, 3, 4; `dp` đổi trạng thái | ✅ PASS |
-| TC18 | Chống dội nút | Glitch 2 chu kỳ, sau đó nhấn ổn định | Glitch bị bỏ qua, lần nhấn hợp lệ tạo đúng 1 pulse | ✅ PASS |
+| TC   | Mô tả                   | Điều kiện đầu vào                       | Kết quả mong đợi                                                    | Kết quả thực tế |
+|:-----|:------------------------|:----------------------------------------|:--------------------------------------------------------------------|:----------------|
+| TC1  | Reset                   | `reset_n=0`                             | `hh=0, mm=0, ss=0, alarm_hh=6, alarm_mm=0, alarm_en=0, alarm_out=0` | ✅ PASS         |
+| TC2  | Đếm giây tự động        | Đợi 3 giây                              | `ss=3`                                                              | ✅ PASS         |
+| TC3  | Cuộn giây               | `00:00:59` → +1s                        | `00:01:00`                                                          | ✅ PASS         |
+| TC4  | Cuộn phút               | `00:59:59` → +1s                        | `01:00:00`                                                          | ✅ PASS         |
+| TC5  | Cuộn ngày               | `23:59:59` → +1s                        | `00:00:00`                                                          | ✅ PASS         |
+| TC6  | Chỉnh giờ               | SET_TIME_HOUR + `btn_up` × 3            | `hh=3`                                                              | ✅ PASS         |
+| TC7  | Chỉnh phút              | SET_TIME_MINUTE + `btn_up` × 5          | `mm=5`                                                              | ✅ PASS         |
+| TC8  | Cài giờ báo thức        | SET_ALARM_HOUR + `btn_up` × 2           | `alarm_hh=8`                                                        | ✅ PASS         |
+| TC9  | Cài phút báo thức       | SET_ALARM_MINUTE + `btn_up` × 10        | `alarm_mm=10`                                                       | ✅ PASS         |
+| TC10 | Toggle báo thức         | `btn_alarm_enable` × 2                  | `alarm_en` và LED trạng thái: ON → OFF                              | ✅ PASS         |
+| TC11 | Không kêu khi tắt       | Giờ trùng, `alarm_en=0`                 | `alarm_out=0`                                                       | ✅ PASS         |
+| TC12 | Kêu đúng giờ            | Giờ trùng, `alarm_en=1`, `ss=0`         | `alarm_out=1`                                                       | ✅ PASS         |
+| TC13 | STOP dừng báo thức      | `btn_stop` khi `alarm_out=1`            | `alarm_out=0`                                                       | ✅ PASS         |
+| TC14 | Không kêu lại cùng phút | Sau STOP, cùng phút                     | `alarm_out=0`                                                       | ✅ PASS         |
+| TC15 | Kêu lại lần sau         | Phút mới trùng giờ                      | `alarm_out=1`                                                       | ✅ PASS         |
+| TC16 | Tự tắt sau 60 giây      | Cho báo thức kêu đủ 60 xung `tick_1hz`  | Còn kêu ở giây 59, tắt tại giây 60                                  | ✅ PASS         |
+| TC17 | Hiển thị `12:34`        | Quét lần lượt bốn anode và chờ 1 giây   | `seg/an` đúng cho 1, 2, 3, 4; `dp` đổi trạng thái                   | ✅ PASS         |
+| TC18 | Chống dội nút           | Glitch 2 chu kỳ, sau đó nhấn ổn định    | Glitch bị bỏ qua, lần nhấn hợp lệ tạo đúng 1 pulse                  | ✅ PASS         |
 
 **Tổng: 18 test case, 47/47 điểm kiểm tra PASSED**
 

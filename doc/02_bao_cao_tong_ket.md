@@ -44,17 +44,17 @@ thuật quét multiplexing.
 
 ## 3.1 Giao diện
 
-| Nhóm | Tín hiệu | Chức năng |
-|---|---|---|
-| Input | `clk`, `reset_n` | Clock và reset đồng bộ tích cực thấp |
-| Input | `btn_mode` | Đổi nhóm chế độ |
-| Input | `btn_next` | Chọn trường giờ/phút |
-| Input | `btn_up` | Tăng giá trị đang chọn |
-| Input | `btn_stop` | Dừng báo thức |
-| Input | `btn_alarm_enable` | Bật/tắt báo thức |
-| Output | `seg[6:0]`, `an[3:0]`, `dp` | Điều khiển LED 7 đoạn |
-| Output | `alarm_out` | Báo thức đang hoạt động |
-| Output | `alarm_enabled_led` | Trạng thái bật báo thức |
+| Nhóm   | Tín hiệu                    | Chức năng                            |
+|:-------|:----------------------------|:-------------------------------------|
+| Input  | `clk`, `reset_n`            | Clock và reset đồng bộ tích cực thấp |
+| Input  | `btn_mode`                  | Đổi nhóm chế độ                      |
+| Input  | `btn_next`                  | Chọn trường giờ/phút                 |
+| Input  | `btn_up`                    | Tăng giá trị đang chọn               |
+| Input  | `btn_stop`                  | Dừng báo thức                        |
+| Input  | `btn_alarm_enable`          | Bật/tắt báo thức                     |
+| Output | `seg[6:0]`, `an[3:0]`, `dp` | Điều khiển LED 7 đoạn                |
+| Output | `alarm_out`                 | Báo thức đang hoạt động              |
+| Output | `alarm_enabled_led`         | Trạng thái bật báo thức              |
 
 ## 3.2 Các trạng thái
 

@@ -84,14 +84,14 @@ module giúp dễ kiểm chứng, tái sử dụng và tổng hợp.
 
 ## 10. Kế hoạch thực hiện
 
-| Giai đoạn | Nội dung | Sản phẩm |
-|---|---|---|
-| 1 | Phân tích yêu cầu | Đặc tả chức năng và giao diện |
-| 2 | Thiết kế kiến trúc | Sơ đồ khối và FSM |
-| 3 | Xây dựng RTL | Các module Verilog-2001 |
-| 4 | Kiểm chứng | Testbench và waveform |
-| 5 | Tổng hợp | Báo cáo LUT, FF, timing và warning |
-| 6 | Hoàn thiện | Báo cáo Word, slide và mã nguồn |
+| Giai đoạn | Nội dung           | Sản phẩm                           |
+|:----------|:-------------------|:-----------------------------------|
+| 1         | Phân tích yêu cầu  | Đặc tả chức năng và giao diện      |
+| 2         | Thiết kế kiến trúc | Sơ đồ khối và FSM                  |
+| 3         | Xây dựng RTL       | Các module Verilog-2001            |
+| 4         | Kiểm chứng         | Testbench và waveform              |
+| 5         | Tổng hợp           | Báo cáo LUT, FF, timing và warning |
+| 6         | Hoàn thiện         | Báo cáo Word, slide và mã nguồn    |
 
 ## 11. Tiêu chí đánh giá
 
