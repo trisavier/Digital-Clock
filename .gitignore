@@ -25,6 +25,10 @@ incremental_db/
 output_files/
 *.qws
 
+# OpenLane generated artifacts (each run keeps its own unique tag)
+openlane/runs/
+openlane/reports/*-flow.log
+
 # Editor and operating-system files
 .DS_Store
 *~

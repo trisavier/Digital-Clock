@@ -22,6 +22,7 @@
 13. [Test case và kết quả mong đợi](#13-test-case-và-kết-quả-mong-đợi)
 14. [Dàn ý báo cáo (tiếng Việt)](#14-dàn-ý-báo-cáo-tiếng-việt)
 15. [Dàn ý slide bảo vệ (tiếng Anh)](#15-dàn-ý-slide-bảo-vệ-tiếng-anh)
+16. [ASIC Physical Design — OpenLane / SKY130](#16-asic-physical-design--openlane--sky130)
 
 ---
 
@@ -53,7 +54,8 @@ Digital_Clock/
 │   ├── alarm_controller.v        # Logic kích hoạt / dừng báo thức
 │   ├── seven_segment_decoder.v   # Giải mã BCD → 7 đoạn
 │   ├── display_driver.v          # Quét 4 chữ số
-│   └── digital_clock_top.v       # Module top kết nối toàn bộ
+│   ├── digital_clock_top.v       # Module top FPGA/generic kết nối toàn bộ
+│   └── digital_clock_asic_top.v  # Wrapper core-level cố định cho ASIC
 ├── sim/
 │   ├── tb_digital_clock_top.v    # Testbench tự kiểm tra
 │   ├── tb_digital_clock_top.out  # Executable (sau khi build)
@@ -64,9 +66,11 @@ Digital_Clock/
 │   ├── 01_de_cuong_chi_tiet.md   # Nội dung nguồn cho đề cương
 │   ├── 02_bao_cao_tong_ket.md    # Bản thảo báo cáo tiếng Việt
 │   ├── 03_presentation_en.md      # Nội dung slide bảo vệ tiếng Anh
+│   ├── 04_openlane_physical_design.md # Báo cáo RTL-to-GDSII
 │   ├── simulation/README.md       # Danh sách waveform cần chụp
 │   └── synthesis/README.md        # Danh sách báo cáo synthesis cần lấy
 ├── Makefile                       # Tự động hóa test/lint/synthesis
+├── openlane/                      # Cấu hình, script và báo cáo SKY130
 ├── .gitignore                     # Loại file sinh tự động khỏi Git
 └── README.md
 ```
@@ -590,6 +594,36 @@ Slide 10 — Conclusion & Future Work
   - 47/47 simulation check points passed
   - Generic RTL synthesis check passed
   - Next step: validate timing and hardware behaviour on the target FPGA
+```
+
+---
+
+## 16. ASIC Physical Design — OpenLane / SKY130
+
+Luồng ASIC dùng OpenLane 1.0.2, PDK SKY130A và thư viện
+`sky130_fd_sc_hd`. Top FPGA `digital_clock_top` cùng file
+`constraints/basys3.xdc` được giữ nguyên; `digital_clock_asic_top` chỉ là
+wrapper core-level cố định clock 50 MHz. Đây chưa phải chip hoàn chỉnh vì không
+có pad ring/IO/ESD/package.
+
+```bash
+cd /home/minhtri/Digital_Clock_2.0/Digital-Clock
+make check
+./openlane/scripts/run_flow.sh RUN_$(date +%Y.%m.%d_%H.%M.%S)
+./openlane/scripts/collect_metrics.sh RUN_YYYY.MM.DD_HH.MM.SS
+```
+
+Run sign-off dùng trong báo cáo là `RUN_2026.09.24_asic_05`: setup/hold không
+có violation, TritonRoute và Magic DRC bằng 0, LVS clean, antenna bằng 0 và đã
+xuất GDSII. KLayout DRC bị skip do PDK cài đặt không có tech script; xem giới
+hạn và số liệu chi tiết tại [doc/04_openlane_physical_design.md](doc/04_openlane_physical_design.md)
+và [openlane/README.md](openlane/README.md). Trạng thái mới nhất được ghi tại
+[openlane/PROGRESS.md](openlane/PROGRESS.md).
+
+GDSII:
+
+```text
+openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asic_top.gds
 ```
 
 ---

@@ -8,6 +8,7 @@ Thư mục này chứa nội dung nguồn dùng để hoàn thiện các sản p
 - `01_de_cuong_chi_tiet.md`: nội dung đề cương chi tiết để đưa vào mẫu của Khoa.
 - `02_bao_cao_tong_ket.md`: bản thảo báo cáo tổng kết tiếng Việt.
 - `03_presentation_en.md`: nội dung slide bảo vệ bằng tiếng Anh.
+- `04_openlane_physical_design.md`: báo cáo RTL-to-GDSII OpenLane/SKY130 với số liệu thực tế.
 - `simulation/README.md`: danh sách waveform và hình mô phỏng cần thu thập.
 - `synthesis/README.md`: danh sách kết quả Vivado/Quartus cần lưu.
 
