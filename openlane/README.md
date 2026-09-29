@@ -6,17 +6,17 @@ clock/reset ngoài chip.
 
 ## Môi trường đã xác minh
 
-| Thành phần | Phiên bản dùng cho run chính thức |
-|---|---|
-| OpenLane | 1.0.2, commit `ff5509f65b17bfa4068d5336495ab1718987ff69` |
-| Docker | 27.5.1, Linux amd64 |
-| PDK | `sky130A`, open_pdks commit `0fe599b2afb6708d281543108caf8310912f54af` |
-| Standard-cell library | `sky130_fd_sc_hd` |
-| Yosys trong image | 0.30+48, commit `14d50a176d5` |
-| OpenROAD trong image | commit `41a51eaf4ca2171c92ff38afb91eb37bbd3f36da` |
-| Magic trong image | 8.3.413 |
-| KLayout trong image / host | 0.28.2 / 0.28.16 |
-| Netgen trong image | 1.5.255 |
+| Thành phần                 | Phiên bản dùng cho run chính thức                                     |
+|----------------------------|-----------------------------------------------------------------------|
+| OpenLane                   | 1.0.2, commit `ff5509f65b17bfa4068d5336495ab1718987ff69`              |
+| Docker                     | 27.5.1, Linux amd64                                                   |
+| PDK                        | `sky130A`, open_pdks commit `0fe599b2afb6708d281543108caf8310912f54af`|
+| Standard-cell library      | `sky130_fd_sc_hd`                                                     |
+| Yosys trong image          | 0.30+48, commit `14d50a176d5`                                         |
+| OpenROAD trong image       | commit `41a51eaf4ca2171c92ff38afb91eb37bbd3f36da`                     |
+| Magic trong image          | 8.3.413                                                               |
+| KLayout trong image / host | 0.28.2 / 0.28.16                                                      |
+| Netgen trong image         | 1.5.255                                                               |
 
 `PDK_ROOT` trên host không được export. Script dùng đường dẫn PDK đã phát hiện
 làm mặc định và cho phép override bằng biến môi trường. Source OpenLane 2.3.10
@@ -89,15 +89,15 @@ klayout openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asi
 
 ## Các lần tinh chỉnh và lỗi đã gặp
 
-| Run | Thay đổi chính | Kết quả |
-|---|---|---|
-| 01 | Baseline, global antenna repair | Flow complete, DRC/LVS sạch nhưng 2 antenna violations |
-| 02 | Heuristic diode, threshold 130 µm | 62 diode, còn 1 antenna và 6 max-fanout violations |
-| 03 | Threshold 120 µm | 106 diode, còn 1 antenna và 10 max-fanout violations |
-| 04 | Route tối thiểu `met2` cho cả global/detailed | Detailed route dừng vì guide pin-access met1 ngoài range |
-| 05 | `RT_MIN_LAYER=met2`, `DRT_MIN_LAYER=met1`, heuristic off | Flow hoàn tất; DRC/LVS/antenna sạch |
-| 06 | Thử tăng global-resizer slew margin | Kết quả vật lý không đổi so với run 05 |
-| 07 | Thử tăng placement-resizer slew margin | Dừng có kiểm soát do RAM tăng ~6.1 GiB và bước resize không hội tụ nhanh |
+| Run | Thay đổi chính                                           | Kết quả                                                                  |
+|-----|----------------------------------------------------------|--------------------------------------------------------------------------|
+| 01  | Baseline, global antenna repair                          | Flow complete, DRC/LVS sạch nhưng 2 antenna violations                   |
+| 02  | Heuristic diode, threshold 130 µm                        | 62 diode, còn 1 antenna và 6 max-fanout violations                       |
+| 03  | Threshold 120 µm                                         | 106 diode, còn 1 antenna và 10 max-fanout violations                     |
+| 04  | Route tối thiểu `met2` cho cả global/detailed            | Detailed route dừng vì guide pin-access met1 ngoài range                 |
+| 05  | `RT_MIN_LAYER=met2`, `DRT_MIN_LAYER=met1`, heuristic off | Flow hoàn tất; DRC/LVS/antenna sạch                                      |
+| 06  | Thử tăng global-resizer slew margin                      | Kết quả vật lý không đổi so với run 05                                   |
+| 07  | Thử tăng placement-resizer slew margin                   | Dừng có kiểm soát do RAM tăng ~6.1 GiB và bước resize không hội tụ nhanh |
 
 Lưu ý báo cáo:
 

@@ -57,7 +57,7 @@ module alarm_controller (
     // Alarm duration counter (counts seconds while alarm is ringing)
     // 6-bit counter: counts 0..59, alarm auto-stops at 60 ticks
     // -------------------------------------------------------------------------
-    localparam ALARM_DURATION = 6'd60;
+    localparam ALARM_DURATION = 6'd60; // Chuông kêu tối đa 60 giây
 
     reg [5:0] alarm_timer;
     reg       alarming;
@@ -106,7 +106,7 @@ module alarm_controller (
                 end else if (tick_1hz) begin
                     if (alarm_timer >= ALARM_DURATION - 1) begin
                         // Auto-timeout after 60 seconds
-                        alarming         <= 1'b0;
+                        alarming         <= 1'b0; 
                         alarm_suppressed <= 1'b1;
                         alarm_timer      <= 6'd0;
                     end else begin
