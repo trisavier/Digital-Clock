@@ -33,7 +33,8 @@ này chỉ dùng cú pháp OpenLane 1 `flow.tcl` và `config.json`.
 - Global signal routing bắt đầu từ `met2`; detailed routing được phép dùng
   `met1` để tiếp cận pin standard cell. Cặp cấu hình này loại antenna violation
   mà không cần chèn hàng trăm heuristic diode.
-- XDC Basys3 và testbench không nằm trong danh sách `VERILOG_FILES`.
+- XDC Basys3 là tài liệu tham khảo ngoài phạm vi; XDC và testbench không nằm
+  trong danh sách `VERILOG_FILES`. Dự án không triển khai FPGA/board thực tế.
 
 ## Cấu trúc
 

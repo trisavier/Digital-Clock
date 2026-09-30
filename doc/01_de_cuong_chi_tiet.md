@@ -6,16 +6,16 @@
 - Mã sinh viên: `[Điền mã sinh viên]`
 - Lớp: `[Điền lớp]`
 - Giảng viên hướng dẫn: `[Điền tên GVHD]`
-- Tên tiếng Việt: **Thiết kế và mô phỏng bộ điều khiển đồng hồ số 24 giờ tích hợp báo thức bằng Verilog HDL**
-- Tên tiếng Anh: **Design and Simulation of a 24-Hour Digital Clock and Alarm Controller Using Verilog HDL**
+- Tên tiếng Việt: **Thiết kế, mô phỏng và triển khai ASIC core bộ điều khiển đồng hồ số 24 giờ tích hợp báo thức**
+- Tên tiếng Anh: **Design, Simulation and Core-Level ASIC Implementation of a 24-Hour Digital Clock and Alarm Controller**
 
 ## 2. Lý do chọn đề tài
 
 Đồng hồ số là một hệ thống tuần tự điển hình, kết hợp bộ chia tần số, bộ đếm,
 máy trạng thái hữu hạn, xử lý tín hiệu nút nhấn và điều khiển hiển thị. Đề tài
 cho phép vận dụng các kiến thức về thiết kế logic số, Verilog HDL, mô phỏng,
-kiểm chứng và tổng hợp trên FPGA trong một hệ thống hoàn chỉnh nhưng có phạm vi
-phù hợp với Đồ án thiết kế 1.
+kiểm chứng và luồng ASIC RTL-to-GDSII trong một hệ thống hoàn chỉnh nhưng có
+phạm vi phù hợp với Đồ án thiết kế 1.
 
 ## 3. Mục tiêu
 
@@ -26,14 +26,15 @@ phù hợp với Đồ án thiết kế 1.
 - Hiển thị HH:MM trên LED 7 đoạn bốn chữ số.
 - Xây dựng RTL Verilog-2001 có khả năng tổng hợp.
 - Xây dựng testbench tự kiểm tra và phân tích waveform.
-- Kiểm tra lint, synthesis và khả năng triển khai trên FPGA.
+- Kiểm tra lint, synthesis và triển khai physical design bằng OpenLane/SKY130.
 
 ## 4. Phạm vi
 
 Thiết kế gồm một đồng hồ 24 giờ và một báo thức. Hệ thống không triển khai lịch,
 RTC ngoài, nhiều báo thức, UART, Bluetooth, Wi-Fi, ứng dụng điện thoại hoặc âm
-báo nhiều giai điệu. Phần thực hiện chính dừng ở RTL, mô phỏng và tổng hợp FPGA;
-ASIC physical design không thuộc phạm vi bắt buộc.
+báo nhiều giai điệu. Phần thực hiện gồm RTL, mô phỏng và core-level ASIC
+physical design bằng OpenLane/SKY130. Đồ án không triển khai FPGA, không tạo
+bitstream và không chạy trên board thực tế.
 
 ## 5. Chức năng chính
 
@@ -63,14 +64,15 @@ module giúp dễ kiểm chứng, tái sử dụng và tổng hợp.
 5. Mô phỏng bằng Icarus Verilog và phân tích bằng GTKWave.
 6. Kiểm tra lint bằng Verilator.
 7. Kiểm tra synthesis generic bằng Yosys.
-8. Tổng hợp trên Vivado hoặc Quartus và thu thập báo cáo tài nguyên/timing.
-9. Hoàn thiện báo cáo và slide bảo vệ.
+8. Chạy OpenLane từ synthesis đến GDSII và thu thập PPA, timing, DRC, LVS.
+9. Trực quan hóa waveform, physical design và layout GDSII.
+10. Hoàn thiện báo cáo và slide bảo vệ.
 
 ## 8. Công cụ
 
 - Verilog HDL và testbench.
 - Icarus Verilog, GTKWave và Verilator.
-- Yosys và Vivado/Quartus.
+- Yosys, OpenLane/OpenROAD, Magic, Netgen và KLayout.
 - Git/GitHub và Makefile.
 - Python chỉ dùng khi cần xử lý hoặc tổng hợp kết quả.
 
@@ -78,8 +80,8 @@ module giúp dễ kiểm chứng, tái sử dụng và tổng hợp.
 
 - Toàn bộ mã nguồn RTL và testbench.
 - Kết quả mô phỏng có PASS/FAIL và waveform minh họa.
-- Báo cáo lint và synthesis.
-- File constraint cho FPGA mục tiêu.
+- Báo cáo lint, synthesis, STA, DRC, LVS và antenna.
+- DEF, LEF, gate-level netlist, SDF, SPEF và GDSII của ASIC core.
 - Báo cáo tổng kết Word và slide bảo vệ tiếng Anh.
 
 ## 10. Kế hoạch thực hiện
@@ -90,12 +92,12 @@ module giúp dễ kiểm chứng, tái sử dụng và tổng hợp.
 | 2         | Thiết kế kiến trúc | Sơ đồ khối và FSM                  |
 | 3         | Xây dựng RTL       | Các module Verilog-2001            |
 | 4         | Kiểm chứng         | Testbench và waveform              |
-| 5         | Tổng hợp           | Báo cáo LUT, FF, timing và warning |
+| 5         | OpenLane           | PPA, timing, DRC/LVS và GDSII      |
 | 6         | Hoàn thiện         | Báo cáo Word, slide và mã nguồn    |
 
 ## 11. Tiêu chí đánh giá
 
 - RTL đúng chức năng và không có latch/multiple driver.
 - Tất cả test case bắt buộc đạt PASS.
-- Thiết kế tổng hợp được trên FPGA mục tiêu.
+- Thiết kế hoàn tất core-level RTL-to-GDSII bằng OpenLane/SKY130.
 - Tài liệu nhất quán với mã nguồn và kết quả thực nghiệm.

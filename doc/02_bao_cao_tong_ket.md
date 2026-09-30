@@ -2,9 +2,12 @@
 
 ## Thông tin đề tài
 
-**Tên đề tài:** Thiết kế và mô phỏng bộ điều khiển đồng hồ số 24 giờ tích hợp báo thức bằng Verilog HDL  
-**English title:** Design and Simulation of a 24-Hour Digital Clock and Alarm Controller Using Verilog HDL  
-**Sinh viên:** `[Điền họ tên – mã sinh viên – lớp]`  
+**Tên đề tài:** Thiết kế, mô phỏng và triển khai ASIC core bộ điều khiển đồng hồ số 24 giờ tích hợp báo thức
+
+**English title:** Design, Simulation and Core-Level ASIC Implementation of a 24-Hour Digital Clock and Alarm Controller
+
+**Sinh viên:** `[Điền họ tên – mã sinh viên – lớp]`
+
 **Giảng viên hướng dẫn:** `[Điền tên GVHD]`
 
 ## Tóm tắt
@@ -14,9 +17,11 @@
 clock hệ thống duy nhất và các tín hiệu clock-enable cho bộ đếm thời gian và
 khối quét LED. Hệ thống hỗ trợ chỉnh giờ, chỉnh phút, cài báo thức, bật/tắt báo
 thức, dừng báo thức và chống kích hoạt lại trong cùng phút. Thiết kế được kiểm
-chứng bằng testbench tự kiểm tra, lint theo Verilog-2001 và synthesis generic.
+chứng bằng testbench tự kiểm tra, lint theo Verilog-2001, synthesis generic và
+luồng ASIC RTL-to-GDSII bằng OpenLane/SKY130. Phạm vi không bao gồm FPGA,
+bitstream hoặc chạy trên board thực tế.
 
-**Từ khóa:** Verilog HDL, digital clock, alarm controller, FSM, FPGA, seven-segment display.
+**Từ khóa:** Verilog HDL, digital clock, alarm controller, FSM, OpenLane, SKY130, RTL-to-GDSII.
 
 # Chương 1. Giới thiệu
 
@@ -30,9 +35,10 @@ tiếp hiển thị.
 
 ## 1.2 Mục tiêu và phạm vi
 
-Mục tiêu là xây dựng đồng hồ 24 giờ có một báo thức và hiển thị HH:MM. Phạm vi
-không bao gồm lịch, RTC I2C, nhiều báo thức, giao tiếp không dây hoặc ASIC
-physical design.
+Mục tiêu là xây dựng đồng hồ 24 giờ có một báo thức và hiển thị HH:MM, kiểm
+chứng chức năng bằng mô phỏng và triển khai ASIC core bằng OpenLane. Phạm vi
+không bao gồm lịch, RTC I2C, nhiều báo thức, giao tiếp không dây, FPGA/board
+thực tế, pad ring, IO/ESD, package hoặc tape-out.
 
 # Chương 2. Cơ sở lý thuyết
 
@@ -86,17 +92,25 @@ Kết quả hiện tại gồm 18 test case với 47/47 điểm kiểm tra PASS.
 
 Các waveform cần trình bày được liệt kê trong `doc/simulation/README.md`.
 
-# Chương 7. Tổng hợp
+# Chương 7. Tổng hợp và ASIC Physical Design
 
 RTL đã vượt qua Verilator strict Verilog-2001 và Yosys generic synthesis/check.
-Phần này cần cập nhật kết quả Vivado/Quartus thực tế gồm FPGA mục tiêu, LUT, FF,
-I/O, WNS/Fmax và warning. Không sử dụng số ước tính thay cho kết quả công cụ.
+Top `digital_clock_asic_top` được triển khai bằng OpenLane 1.0.2 với SKY130A,
+`sky130_fd_sc_hd` và clock 50 MHz. Run chính thức hoàn tất synthesis,
+floorplan, PDN, placement, CTS, routing, STA và sign-off; số liệu chi tiết nằm
+trong `doc/04_openlane_physical_design.md`.
+
+Kết quả chính gồm 1111 mapped logic cells, core area 32618.784 µm², setup/hold
+0 violation, TritonRoute/Magic DRC 0/0, LVS clean và antenna 0/0. KLayout DRC
+không chạy do PDK thiếu tech script và không được tuyên bố bằng 0.
 
 # Chương 8. Kết luận
 
 Thiết kế đã hoàn thành các chức năng cốt lõi của đồng hồ số và báo thức, được
-chia module rõ ràng và kiểm chứng tự động. Bước tiếp theo là chạy implementation
-trên FPGA mục tiêu, kiểm tra timing và nếu có phần cứng thì ghi nhận kết quả demo.
+chia module rõ ràng, kiểm chứng tự động và triển khai đến GDSII ở mức ASIC core.
+Đồ án không triển khai FPGA hoặc board thực tế. Các giới hạn còn lại gồm
+KLayout DRC chưa có rule script, power vectorless, IR-drop thiếu source location
+và chưa có pad ring/IO/ESD/package.
 
 # Tài liệu tham khảo
 
@@ -104,11 +118,14 @@ trên FPGA mục tiêu, kiểm tra timing và nếu có phần cứng thì ghi n
 2. Tài liệu Icarus Verilog.
 3. Tài liệu Verilator.
 4. Tài liệu Yosys.
-5. User guide của FPGA board và Vivado/Quartus.
+5. Tài liệu OpenLane/OpenROAD, SKY130, Magic, Netgen và KLayout.
 
 # Phụ lục
 
 - Lệnh build nằm trong `Makefile`.
 - Mã nguồn nằm trong `rtl/`.
 - Testbench nằm trong `sim/`.
-- Constraint Basys3 nằm trong `constraints/basys3.xdc`.
+- Cấu hình OpenLane nằm trong `openlane/config.json`.
+- Constraint Basys3 cũ được giữ trong `constraints/basys3.xdc` để tham khảo,
+  nhưng không được sử dụng trong mô phỏng hoặc OpenLane và không phải kết quả
+  triển khai board.

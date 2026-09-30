@@ -5,8 +5,8 @@
 Luồng physical design đưa RTL Verilog-2001 của Digital Clock qua lint, Yosys
 synthesis, floorplan, power distribution, placement, CTS, routing, parasitic
 extraction, STA, DRC, LVS, antenna check và xuất GDSII. Top physical là
-`digital_clock_asic_top`; top FPGA `digital_clock_top` và
-`constraints/basys3.xdc` được giữ nguyên.
+`digital_clock_asic_top`; `digital_clock_top` là top RTL/generic. File
+`constraints/basys3.xdc` không tham gia flow và không có triển khai board.
 
 Đây là core-level hardening. Các cổng LED 7 đoạn và `alarm_out` là tín hiệu
 logic thường; `alarm_out` chưa tạo sóng âm. Thiết kế chưa có IO pad, ESD, pad
@@ -74,12 +74,12 @@ quyết antenna mà không cần heuristic diode.
 
 ## 8. Static Timing Analysis
 
-| Corner | OpenLane WNS | TNS | Worst setup slack | Worst hold slack |
-|---|---:|---:|---:|---:|
-| RC min | 0.00 ns | 0.00 ns | +4.54 ns | +0.11 ns |
-| RC max | 0.00 ns | 0.00 ns | +4.19 ns | +0.12 ns |
-| RC nominal | 0.00 ns | 0.00 ns | +4.38 ns | +0.11 ns |
-| Typical single-corner | 0.00 ns | 0.00 ns | +10.03 ns | +0.31 ns |
+| Corner                | OpenLane WNS | TNS     | Worst setup slack | Worst hold slack |
+| :-------------------- | -----------: | ------: | ----------------: | ---------------: |
+| RC min                |      0.00 ns | 0.00 ns |           +4.54 ns|          +0.11 ns|
+| RC max                |      0.00 ns | 0.00 ns |           +4.19 ns|          +0.12 ns|
+| RC nominal            |      0.00 ns | 0.00 ns |           +4.38 ns|          +0.11 ns|
+| Typical single-corner |      0.00 ns | 0.00 ns |          +10.03 ns|          +0.31 ns|
 
 OpenLane clamp WNS về 0.00 khi không có path vi phạm; không được diễn giải là
 “WNS dương”. Setup và hold violation count đều bằng 0. Single-corner typical
@@ -101,21 +101,21 @@ minh bạch, không bỏ qua bằng cách tắt STA.
 
 ## 10. PPA
 
-| Chỉ tiêu | Giá trị |
-|---|---:|
-| Mapped logic cells | 1111 |
-| Mapped standard-cell area | 11557.3344 µm² |
-| Flip-flops / combinational | 218 / 893 |
-| Buffers / inverters | 157 / 37 |
-| Core area | 32618.784 µm² |
-| Die area | 0.039220823625 mm² |
-| Core utilization | 36.61% |
-| Wire length | 23403 µm |
-| Clock | 20.0 ns, 50 MHz |
-| Internal power | 8.53e-04 W |
-| Switching power | 2.94e-04 W |
-| Leakage power | 8.90e-09 W |
-| Total power | 1.15e-03 W |
+| Chỉ tiêu                   | Giá trị            |
+| :------------------------- | -----------------: |
+| Mapped logic cells         | 1111               |
+| Mapped standard-cell area  | 11557.3344 µm²     |
+| Flip-flops / combinational | 218 / 893          |
+| Buffers / inverters        | 157 / 37           |
+| Core area                  | 32618.784 µm²      |
+| Die area                   | 0.039220823625 mm² |
+| Core utilization           | 36.61%             |
+| Wire length                | 23403 µm           |
+| Clock                      | 20.0 ns, 50 MHz    |
+| Internal power             | 8.53e-04 W         |
+| Switching power            | 2.94e-04 W         |
+| Leakage power              | 8.90e-09 W         |
+| Total power                | 1.15e-03 W         |
 
 Power là vectorless estimate ở typical corner; không có SAIF/VCD activity nên
 không nên dùng làm cam kết silicon. Ví dụ `8.90e-09 W` là 8.90 nW, không phải
@@ -148,4 +148,3 @@ route DRC, Magic DRC, LVS, antenna và GDS XOR. Hạn chế còn lại là 7 max
 warnings trong multi-corner STA, KLayout DRC không có rule script, power chưa có
 activity thực tế và IR-drop chưa có source locations. Thiết kế là core logic,
 không phải chip-level tapeout package.
-

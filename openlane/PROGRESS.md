@@ -7,7 +7,7 @@
 ## Tóm tắt nhanh
 
 - Regression RTL cuối: **47 PASS, 0 FAIL**.
-- Verilator lint cho top FPGA và ASIC: **PASS**.
+- Verilator lint cho top RTL/generic và ASIC: **PASS**.
 - Yosys check cho hai top: **0 problems**.
 - OpenLane flow: **flow completed**.
 - Setup/hold violations: **0 / 0**.
@@ -23,7 +23,7 @@
 | 1   | Đọc RTL, testbench, Makefile, README | ✅ Xong     | Đã phân tích toàn bộ mã hiện hữu            |
 | 2   | Baseline `make check`                | ✅ Xong     | 47 PASS, 0 FAIL; Yosys 0 problems           |
 | 3   | Kiểm tra OpenLane/PDK                | ✅ Xong     | OpenLane 1.0.2, SKY130A, `sky130_fd_sc_hd`  |
-| 4   | Đánh giá top ASIC                    | ✅ Xong     | Giữ top FPGA; thêm wrapper ASIC riêng       |
+| 4   | Đánh giá top ASIC                    | ✅ Xong     | Giữ top RTL; thêm wrapper ASIC riêng        |
 | 5   | ASIC wrapper                         | ✅ Xong     | `rtl/digital_clock_asic_top.v`              |
 | 6   | Lint/synthesis wrapper               | ✅ Xong     | Verilator sạch; Yosys 0 problems            |
 | 7   | OpenLane configuration               | ✅ Xong     | `config.json`, 20 ns, core util 35%         |
@@ -96,4 +96,3 @@ Sau mỗi run hoặc mốc kiểm tra, cần cập nhật tối thiểu:
 3. Lỗi cụ thể và thay đổi cấu hình, nếu có.
 4. Đường dẫn artifact/report mới.
 5. Việc tiếp theo cần thực hiện.
-

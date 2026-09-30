@@ -22,3 +22,29 @@ gtkwave sim/tb_digital_clock_top.vcd
 
 For each screenshot, display signal names, radix, relevant timestamps and enough
 context before and after the event. Do not crop away the time scale.
+
+## Evidence hiện có
+
+Tám ảnh trong checklist đã được xuất trực tiếp từ
+`sim/tb_digital_clock_top.vcd`:
+
+```text
+01_reset.png
+02_second_rollover.png
+03_day_rollover.png
+04_mode_and_next.png
+05_alarm_trigger.png
+06_alarm_stop.png
+07_alarm_timeout.png
+08_display_scan.png
+```
+
+Các ảnh giữ timestamp của VCD và ghi rõ hệ số tăng tốc testbench:
+1 giây mô phỏng của đồng hồ tương ứng 1 µs trên trục thời gian.
+
+Tái tạo ảnh mà không chạy lại simulation:
+
+```bash
+cd /home/minhtri/Digital_Clock_2.0/Digital-Clock
+python3 doc/simulation/render_waveforms.py
+```

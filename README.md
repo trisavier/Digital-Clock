@@ -1,7 +1,7 @@
-# Digital Clock & Alarm Controller — Verilog HDL
+# Digital Clock & Alarm Controller — Verilog RTL + OpenLane/SKY130
 
 > **Đồ án Thiết kế 1 — Chuyên ngành IC Design**  
-> *Design and Simulation of a 24-Hour Digital Clock and Alarm Controller Using Verilog HDL*
+> *Design, Simulation and Core-Level ASIC Implementation of a 24-Hour Digital Clock and Alarm Controller*
 
 ---
 
@@ -16,13 +16,12 @@
 7. [Xem waveform — GTKWave](#7-xem-waveform--gtkwave)
 8. [Hướng dẫn mô phỏng — ModelSim / QuestaSim](#8-hướng-dẫn-mô-phỏng--modelsim--questasim)
 9. [Tín hiệu quan sát trên waveform](#9-tín-hiệu-quan-sát-trên-waveform)
-10. [Hướng dẫn Synthesis — Vivado](#10-hướng-dẫn-synthesis--vivado)
-11. [Hướng dẫn Synthesis — Quartus Prime](#11-hướng-dẫn-synthesis--quartus-prime)
-12. [Chỉ tiêu lấy từ báo cáo synthesis](#12-chỉ-tiêu-lấy-từ-báo-cáo-synthesis)
-13. [Test case và kết quả mong đợi](#13-test-case-và-kết-quả-mong-đợi)
-14. [Dàn ý báo cáo (tiếng Việt)](#14-dàn-ý-báo-cáo-tiếng-việt)
-15. [Dàn ý slide bảo vệ (tiếng Anh)](#15-dàn-ý-slide-bảo-vệ-tiếng-anh)
-16. [ASIC Physical Design — OpenLane / SKY130](#16-asic-physical-design--openlane--sky130)
+10. [Phạm vi triển khai](#10-phạm-vi-triển-khai)
+11. [Kết quả synthesis ASIC](#11-kết-quả-synthesis-asic)
+12. [Test case và kết quả mong đợi](#12-test-case-và-kết-quả-mong-đợi)
+13. [Dàn ý báo cáo (tiếng Việt)](#13-dàn-ý-báo-cáo-tiếng-việt)
+14. [Dàn ý slide bảo vệ (tiếng Anh)](#14-dàn-ý-slide-bảo-vệ-tiếng-anh)
+15. [ASIC Physical Design — OpenLane / SKY130](#15-asic-physical-design--openlane--sky130)
 
 ---
 
@@ -36,7 +35,7 @@
 | Hiển thị       | LED 7 đoạn 4 chữ số (HH:MM), dấu chấm đổi trạng thái mỗi giây          |
 | Báo thức       | 1 báo thức HH:MM, tự tắt sau 60 giây hoặc khi nhấn STOP                |
 | Mô phỏng       | Icarus Verilog 10+ / ModelSim / QuestaSim                              |
-| Synthesis      | Xilinx Vivado / Intel Quartus Prime                                    |
+| Synthesis      | Yosys generic và OpenLane/SKY130 ASIC                                  |
 | Kết quả TB     | **18 test cases, 47/47 check points PASSED**                           |
 
 ---
@@ -54,14 +53,14 @@ Digital_Clock/
 │   ├── alarm_controller.v        # Logic kích hoạt / dừng báo thức
 │   ├── seven_segment_decoder.v   # Giải mã BCD → 7 đoạn
 │   ├── display_driver.v          # Quét 4 chữ số
-│   ├── digital_clock_top.v       # Module top FPGA/generic kết nối toàn bộ
+│   ├── digital_clock_top.v       # Module top RTL/generic kết nối toàn bộ
 │   └── digital_clock_asic_top.v  # Wrapper core-level cố định cho ASIC
 ├── sim/
 │   ├── tb_digital_clock_top.v    # Testbench tự kiểm tra
 │   ├── tb_digital_clock_top.out  # Executable (sau khi build)
 │   └── tb_digital_clock_top.vcd  # Waveform (sau khi chạy)
 ├── constraints/
-│   └── basys3.xdc                # Pin và clock constraint cho Basys3
+│   └── basys3.xdc                # Tham khảo cũ; không dùng trong phạm vi dự án
 ├── doc/
 │   ├── 01_de_cuong_chi_tiet.md   # Nội dung nguồn cho đề cương
 │   ├── 02_bao_cao_tong_ket.md    # Bản thảo báo cáo tiếng Việt
@@ -128,13 +127,13 @@ stateDiagram-v2
     SET_ALARM_MINUTE --> NORMAL_MODE : btn_mode
 ```
 
-| Trạng thái | Mã | Mô tả |
-|---|---|---|
-| `NORMAL_MODE` | 0 | Đồng hồ chạy, hiển thị giờ hiện tại |
-| `SET_TIME_HOUR` | 1 | `btn_up` tăng giờ hiện tại; `btn_next` chọn phút |
-| `SET_TIME_MINUTE` | 2 | `btn_up` tăng phút hiện tại; `btn_next` chọn giờ |
-| `SET_ALARM_HOUR` | 3 | `btn_up` tăng giờ báo thức; `btn_next` chọn phút |
-| `SET_ALARM_MINUTE` | 4 | `btn_up` tăng phút báo thức; `btn_next` chọn giờ |
+| Trạng thái        | Mã  | Mô tả                                               |
+| :---------------- | :-: | :-------------------------------------------------- |
+| `NORMAL_MODE`     | 0   | Đồng hồ chạy, hiển thị giờ hiện tại                 |
+| `SET_TIME_HOUR`   | 1   | `btn_up` tăng giờ hiện tại; `btn_next` chọn phút    |
+| `SET_TIME_MINUTE` | 2   | `btn_up` tăng phút hiện tại; `btn_next` chọn giờ    |
+| `SET_ALARM_HOUR`  | 3   | `btn_up` tăng giờ báo thức; `btn_next` chọn phút    |
+| `SET_ALARM_MINUTE`| 4   | `btn_up` tăng phút báo thức; `btn_next` chọn giờ    |
 
 ---
 
@@ -320,138 +319,38 @@ run -all
 
 ---
 
-## 10. Hướng dẫn Synthesis — Vivado
+## 10. Phạm vi triển khai
 
-### Tạo project
+Dự án được kiểm chứng bằng mô phỏng RTL và triển khai physical design bằng
+OpenLane/SKY130. Dự án **không** chạy Vivado/Quartus, không tạo bitstream và
+không thử nghiệm trên Basys3 hoặc board FPGA khác.
 
-1. Mở **Vivado** → **Create Project** → RTL Project
-2. Chọn board FPGA (ví dụ: Basys3 — `xc7a35tcpg236-1`, hay Nexys A7)
-3. Thêm tất cả file trong `rtl/` vào **Design Sources**
-4. Đặt `digital_clock_top` làm **Top Module**
-
-### Chỉnh parameters
-
-Trong **Design Sources**, click phải `digital_clock_top` → **Module Properties**:
-
-```
-CLK_FREQ_HZ  = 100000000   (100 MHz nếu board dùng 100 MHz)
-SCAN_FREQ_HZ = 1000
-DEBOUNCE_MS  = 20
-```
-
-### Constraints (XDC)
-
-Ví dụ `constraints.xdc` hoàn chỉnh cho Basys3. Board dùng clock 100 MHz nên
-đặt `CLK_FREQ_HZ=100000000`. `reset_n` dùng SW0: gạt lên mức 1 để chạy, gạt
-về mức 0 để reset.
-
-```tcl
-# Clock 100 MHz
-set_property PACKAGE_PIN W5 [get_ports clk]
-create_clock -period 10.000 -name clk [get_ports clk]
-set_input_jitter clk 0.100
-
-# Reset switch and five push-buttons
-set_property PACKAGE_PIN V17 [get_ports reset_n]          ; # SW0
-set_property PACKAGE_PIN U18 [get_ports btn_mode]         ; # BTNC
-set_property PACKAGE_PIN T18 [get_ports btn_next]         ; # BTNU
-set_property PACKAGE_PIN W19 [get_ports btn_up]           ; # BTNL
-set_property PACKAGE_PIN T17 [get_ports btn_stop]         ; # BTNR
-set_property PACKAGE_PIN U17 [get_ports btn_alarm_enable] ; # BTND
-
-# Seven-segment cathodes: seg[6:0] = {a,b,c,d,e,f,g}
-set_property PACKAGE_PIN W7 [get_ports {seg[6]}]
-set_property PACKAGE_PIN W6 [get_ports {seg[5]}]
-set_property PACKAGE_PIN U8 [get_ports {seg[4]}]
-set_property PACKAGE_PIN V8 [get_ports {seg[3]}]
-set_property PACKAGE_PIN U5 [get_ports {seg[2]}]
-set_property PACKAGE_PIN V5 [get_ports {seg[1]}]
-set_property PACKAGE_PIN U7 [get_ports {seg[0]}]
-set_property PACKAGE_PIN V7 [get_ports dp]
-
-# Seven-segment anodes: an[0] is the rightmost digit
-set_property PACKAGE_PIN U2 [get_ports {an[0]}]
-set_property PACKAGE_PIN U4 [get_ports {an[1]}]
-set_property PACKAGE_PIN V4 [get_ports {an[2]}]
-set_property PACKAGE_PIN W4 [get_ports {an[3]}]
-
-# Status outputs on LEDs
-set_property PACKAGE_PIN U16 [get_ports alarm_out]         ; # LED0
-set_property PACKAGE_PIN E19 [get_ports alarm_enabled_led] ; # LED1
-
-set_property IOSTANDARD LVCMOS33 [get_ports {
-  clk reset_n btn_mode btn_next btn_up btn_stop btn_alarm_enable
-  seg[*] an[*] dp alarm_out alarm_enabled_led
-}]
-```
-
-### Chạy
-
-- **Run Synthesis** → chờ hoàn thành
-- **Run Implementation** (nếu muốn timing report)
-- **Generate Bitstream** → nạp xuống FPGA
+File `constraints/basys3.xdc` là tài liệu cũ được giữ lại để tham khảo; file này
+không được đưa vào testbench, Yosys hoặc danh sách `VERILOG_FILES` của OpenLane.
+Do đó dự án không công bố LUT, tài nguyên FPGA, FPGA WNS/Fmax hay kết quả board.
 
 ---
 
-## 11. Hướng dẫn Synthesis — Quartus Prime
+## 11. Kết quả synthesis ASIC
 
-1. **New Project Wizard** → chọn FPGA (ví dụ: Cyclone IV EP4CE22F17C6)
-2. Thêm tất cả file `rtl/*.v` vào project
-3. **Assignments → Settings → General**: đặt Top-level entity = `digital_clock_top`
-4. **Assignments → Device → Device and Pin Options**: đặt clock tần số thực tế
-5. Thêm file `.qsf` / **Pin Planner** để gán chân
+Yosys generic synthesis/check đã đạt cho cả `digital_clock_top` và
+`digital_clock_asic_top`. OpenLane map thiết kế vào thư viện
+`sky130_fd_sc_hd` với các kết quả chính:
 
-Chạy:
-- **Processing → Start Compilation**
-- Sau khi xong: xem **Compilation Report**
+| Chỉ tiêu | Kết quả |
+|:--|--:|
+| Mapped logic cells | 1111 |
+| Mapped standard-cell area | 11557.3344 µm² |
+| Flip-flops / combinational cells | 218 / 893 |
+| Buffers / inverters | 157 / 37 |
+| Clock | 50 MHz, period 20 ns |
 
----
-
-## 12. Chỉ tiêu lấy từ báo cáo synthesis
-
-### Vivado — Utilization Report
-
-| Chỉ tiêu     | Vị trí trong Vivado                  | Ý nghĩa                         |
-|:-------------|:-------------------------------------|:--------------------------------|
-| **LUT**      | Utilization Report → Slice LUTs      | Số Look-Up Table sử dụng        |
-| **FF**       | Utilization Report → Slice Registers | Số Flip-Flop sử dụng            |
-| **BRAM**     | Utilization Report → Block RAM       | Thường = 0 với thiết kế này     |
-| **IO**       | Utilization Report → IO              | Số chân I/O                     |
-| **Fmax**     | Timing Summary → WNS                 | `Fmax = 1/(T_clk - WNS)`        |
-| **Cảnh báo** | Messages → Critical Warnings         | Latch, multi-driven, unresolved |
-
-### Quartus — Fitter / Timing Analyzer
-
-| Chỉ tiêu     | Vị trí                                | Ý nghĩa                          |
-|:-------------|:--------------------------------------|:---------------------------------|
-| **LUT / LE** | Fitter Summary → Total logic elements | Tương đương LUT của Xilinx       |
-| **FF**       | Fitter Summary → Total registers      | Số thanh ghi                     |
-| **Fmax**     | TimeQuest → Slow 85C Model → Fmax     | Tần số tối đa                    |
-| **Cảnh báo** | Messages panel                        | Cần lọc: no-driver, multi-driven |
-
-### Giá trị tham khảo (ước tính với Basys3 xc7a35t)
-
-| Tài nguyên | Ước tính                          |
-|:-----------|:----------------------------------|
-| LUT        | ~80–150                           |
-| FF         | ~80–120                           |
-| IO         | 21                                |
-| Fmax       | > 100 MHz (thiết kế rất đơn giản) |
-
-Các giá trị trên chỉ là ước tính, không thay thế báo cáo của Vivado/Quartus.
-Trước khi nộp, cần ghi lại số LUT, FF, WNS/Fmax và toàn bộ critical warning
-từ đúng FPGA mục tiêu. Kiểm tra tổng hợp RTL độc lập với hãng có thể chạy bằng:
-
-```bash
-verilator --lint-only --language 1364-2001 -Wall \
-  --top-module digital_clock_top rtl/*.v
-
-yosys -p 'read_verilog rtl/*.v; hierarchy -check -top digital_clock_top; proc; opt; check; stat'
-```
+Bảng PPA, timing và sign-off đầy đủ nằm trong
+[`openlane/reports/final_metrics.md`](openlane/reports/final_metrics.md).
 
 ---
 
-## 13. Test case và kết quả mong đợi
+## 12. Test case và kết quả mong đợi
 
 | TC   | Mô tả                   | Điều kiện đầu vào                       | Kết quả mong đợi                                                    | Kết quả thực tế |
 |:-----|:------------------------|:----------------------------------------|:--------------------------------------------------------------------|:----------------|
@@ -478,7 +377,7 @@ yosys -p 'read_verilog rtl/*.v; hierarchy -check -top digital_clock_top; proc; o
 
 ---
 
-## 14. Dàn ý báo cáo (tiếng Việt)
+## 13. Dàn ý báo cáo (tiếng Việt)
 
 ```
 Chương 1: Giới thiệu
@@ -487,7 +386,7 @@ Chương 1: Giới thiệu
   1.3 Cấu trúc báo cáo
 
 Chương 2: Cơ sở lý thuyết
-  2.1 Quy trình thiết kế vi mạch số (RTL → Synthesis → FPGA)
+  2.1 Quy trình thiết kế vi mạch số (RTL → Synthesis → ASIC physical design)
   2.2 Ngôn ngữ Verilog HDL và tiêu chuẩn Verilog-2001
   2.3 Finite State Machine (Moore vs Mealy)
   2.4 LED 7 đoạn và kỹ thuật quét (multiplexing)
@@ -523,12 +422,12 @@ Chương 6: Mô phỏng và Kiểm chứng
   6.4 Phân tích waveform
   6.5 Đánh giá kết quả mô phỏng
 
-Chương 7: Tổng hợp (Synthesis)
-  7.1 Công cụ và FPGA mục tiêu
-  7.2 Kết quả sử dụng tài nguyên (LUT, FF)
-  7.3 Kết quả timing (Fmax)
-  7.4 Phân tích cảnh báo synthesis
-  7.5 Nhận xét về khả năng tổng hợp
+Chương 7: ASIC Physical Design bằng OpenLane
+  7.1 Công cụ, PDK SKY130 và cấu hình clock
+  7.2 Synthesis, floorplan, placement và CTS
+  7.3 Routing và static timing analysis
+  7.4 DRC, LVS, antenna và GDSII
+  7.5 PPA và các giới hạn còn lại
 
 Chương 8: Kết luận
   8.1 Kết quả đạt được
@@ -541,7 +440,7 @@ Phụ lục: Toàn bộ mã nguồn Verilog
 
 ---
 
-## 15. Dàn ý slide bảo vệ (tiếng Anh)
+## 14. Dàn ý slide bảo vệ (tiếng Anh)
 
 ```
 Slide 1 — Title
@@ -550,8 +449,8 @@ Slide 1 — Title
   - Course, Semester, Date
 
 Slide 2 — Motivation & Objectives
-  - Why a digital clock on FPGA?
-  - Learning goals: RTL design, FSM, simulation, synthesis
+  - Why a digital clock as an RTL-to-GDSII case study?
+  - Learning goals: RTL design, FSM, simulation and ASIC physical design
   - Scope: what is and is NOT included
 
 Slide 3 — System Architecture
@@ -583,28 +482,32 @@ Slide 8 — Simulation Results
   - Waveform screenshot: alarm trigger
   - Waveform screenshot: STOP suppression
 
-Slide 9 — Synthesis Results
-  - Target FPGA (Basys3 / Nexys A7)
-  - Resource utilization: LUT, FF, IO
-  - Timing: Fmax vs constraint
-  - Review synthesis and timing warnings
+Slide 9 — OpenLane Physical Design
+  - SKY130 synthesis, floorplan, placement, CTS and routing
+  - Standard-cell count, core/die area and utilization
+  - Layout images from DEF and GDSII
 
-Slide 10 — Conclusion & Future Work
+Slide 10 — Timing and Sign-off
+  - Setup/hold timing results
+  - TritonRoute/Magic DRC, LVS and antenna results
+  - Explicitly disclose KLayout DRC and max-slew limitations
+
+Slide 11 — Conclusion & Future Work
   - All requirements met
   - 47/47 simulation check points passed
-  - Generic RTL synthesis check passed
-  - Next step: validate timing and hardware behaviour on the target FPGA
+  - Core-level OpenLane flow completed and GDSII generated
+  - FPGA and board validation are outside the project scope
 ```
 
 ---
 
-## 16. ASIC Physical Design — OpenLane / SKY130
+## 15. ASIC Physical Design — OpenLane / SKY130
 
 Luồng ASIC dùng OpenLane 1.0.2, PDK SKY130A và thư viện
-`sky130_fd_sc_hd`. Top FPGA `digital_clock_top` cùng file
-`constraints/basys3.xdc` được giữ nguyên; `digital_clock_asic_top` chỉ là
-wrapper core-level cố định clock 50 MHz. Đây chưa phải chip hoàn chỉnh vì không
-có pad ring/IO/ESD/package.
+`sky130_fd_sc_hd`. `digital_clock_top` là top RTL/generic;
+`digital_clock_asic_top` là wrapper core-level cố định clock 50 MHz. File
+`constraints/basys3.xdc` không được dùng trong flow. Đây chưa phải chip hoàn
+chỉnh vì không có pad ring/IO/ESD/package.
 
 ```bash
 cd /home/minhtri/Digital_Clock_2.0/Digital-Clock

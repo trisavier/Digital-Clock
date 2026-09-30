@@ -2,7 +2,7 @@
 
 ## Slide 1 — Title
 
-- Design and Simulation of a 24-Hour Digital Clock and Alarm Controller Using Verilog HDL
+- Design, Simulation and Core-Level ASIC Implementation of a 24-Hour Digital Clock and Alarm Controller
 - Student: `[Name – Student ID – Class]`
 - Supervisor: `[Supervisor name]`
 - Design Project 1
@@ -48,7 +48,7 @@ Insert the FSM diagram from the README.
 - Clock-enable pulses instead of generated clocks.
 - Non-blocking assignments in sequential blocks.
 - Parameterized clock divider and debounce interval.
-- No FPGA-vendor primitives.
+- No vendor-specific primitives.
 
 ## Slide 7 — Alarm Operation
 
@@ -67,24 +67,33 @@ Insert the FSM diagram from the README.
 
 Insert waveform screenshots for rollover, alarm trigger, STOP and timeout.
 
-## Slide 9 — Synthesis Results
+## Slide 9 — OpenLane Physical Design
 
-- Target FPGA: `[Update after selecting the board]`.
-- LUT usage: `[Update from synthesis report]`.
-- Flip-flop usage: `[Update from synthesis report]`.
-- WNS/Fmax: `[Update from timing report]`.
-- Critical warnings: `[Update from tool report]`.
+- Flow: OpenLane 1.0.2, SKY130A, `sky130_fd_sc_hd`.
+- ASIC top: `digital_clock_asic_top`, 50 MHz clock, 20 ns period.
+- 1111 mapped logic cells; core area: 32618.784 µm².
+- Floorplan, PDN, placement, CTS and routing completed.
+- Final GDSII generated from the official OpenLane run.
 
-Do not present estimated values as measured synthesis results.
+Insert the floorplan, placement, routing and GDS overview images.
 
-## Slide 10 — Conclusion
+## Slide 10 — Timing and Sign-off
+
+- Setup/hold violations: 0/0.
+- TritonRoute/Magic DRC violations: 0/0.
+- LVS: clean; antenna violations: 0 pin / 0 net.
+- KLayout DRC: not run because the installed PDK has no technology script.
+- Remaining limitation: seven multi-corner max-slew warnings.
+
+## Slide 11 — Conclusion
 
 - All specified clock and alarm functions were implemented.
 - All automated simulation checks passed.
 - The RTL passed strict lint and generic synthesis checks.
-- Next step: FPGA implementation and on-board validation.
+- The core-level OpenLane flow completed and produced GDSII.
+- FPGA implementation and on-board validation are outside the project scope.
 
-## Slide 11 — Questions and Answers
+## Slide 12 — Questions and Answers
 
 - Thank you for your attention.
 - Questions and discussion.

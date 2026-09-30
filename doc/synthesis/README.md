@@ -1,30 +1,32 @@
 # Synthesis evidence checklist
 
-The Yosys result is a generic RTL synthesis check. Final FPGA evidence must be
-collected from Vivado or Quartus using the selected target device.
+Dự án chỉ dùng Yosys để kiểm tra synthesis generic và OpenLane/SKY130 để
+thực hiện synthesis ASIC. Không có kết quả Vivado/Quartus, LUT FPGA, bitstream
+hoặc bằng chứng chạy trên board thực tế.
 
-## Required information
+## Bằng chứng hiện có
 
-- Tool name and version.
-- Target FPGA/board and speed grade.
-- Clock constraint and configured `CLK_FREQ_HZ`.
-- LUT or logic-element usage.
-- Flip-flop/register usage.
-- I/O count.
-- BRAM and DSP usage.
-- WNS and achieved/estimated Fmax.
-- Number and explanation of warnings or critical warnings.
-- Post-synthesis schematic screenshot.
+- Verilator lint cho `digital_clock_top` và `digital_clock_asic_top`: PASS.
+- Yosys generic synthesis/check cho hai top: 0 problems.
+- OpenLane mapped logic cells: 1111.
+- Mapped standard-cell area: 11557.3344 µm².
+- Flip-flops / combinational cells: 218 / 893.
+- Buffers / inverters: 157 / 37.
+- Standard-cell library: `sky130_fd_sc_hd`.
 
-## Recommended files
+Nguồn số liệu chính:
 
 ```text
-doc/synthesis/
-├── utilization_report.pdf
-├── timing_summary.pdf
-├── warning_summary.txt
-└── synthesized_schematic.png
+openlane/reports/final_make_check.md
+openlane/reports/final_metrics.md
+openlane/runs/RUN_2026.09.24_asic_05/reports/synthesis/
 ```
 
-Do not copy the estimated resource values from the README into the final report.
-Replace them with values produced for the actual target device.
+Ảnh tóm tắt synthesis nằm tại:
+
+```text
+doc/physical/01_synthesis_summary.png
+```
+
+Không chuyển đổi số standard cell ASIC thành LUT FPGA và không trình bày các
+giá trị FPGA ước tính như kết quả thực nghiệm.

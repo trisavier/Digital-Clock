@@ -10,14 +10,15 @@ Thư mục này chứa nội dung nguồn dùng để hoàn thiện các sản p
 - `03_presentation_en.md`: nội dung slide bảo vệ bằng tiếng Anh.
 - `04_openlane_physical_design.md`: báo cáo RTL-to-GDSII OpenLane/SKY130 với số liệu thực tế.
 - `simulation/README.md`: danh sách waveform và hình mô phỏng cần thu thập.
-- `synthesis/README.md`: danh sách kết quả Vivado/Quartus cần lưu.
+- `physical/README.md`: mục lục ảnh synthesis, physical design và sign-off.
+- `synthesis/README.md`: bằng chứng Yosys/OpenLane synthesis cần lưu.
 
 ## Trước khi nộp
 
 1. Điền họ tên, mã sinh viên, lớp và giảng viên hướng dẫn.
 2. Chuyển nội dung đề cương và báo cáo sang đúng mẫu Word của Khoa.
 3. Chuyển nội dung slide sang PowerPoint và bổ sung hình ảnh.
-4. Chạy synthesis trên đúng FPGA mục tiêu và cập nhật số liệu thực tế.
+4. Kiểm tra các báo cáo mô phỏng và OpenLane khớp với run chính thức.
 5. Kiểm tra lại tên năm học và các mốc thời gian với giảng viên hướng dẫn.
 
 Các file Markdown là nội dung nguồn, không thay thế sản phẩm `.docx` và

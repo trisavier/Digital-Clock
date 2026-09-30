@@ -4,7 +4,7 @@
 // Module  : digital_clock_asic_top
 // Purpose : Fixed-configuration, core-level ASIC wrapper for SKY130.
 //
-// This wrapper deliberately keeps the FPGA-oriented digital_clock_top intact.
+// This wrapper deliberately keeps the generic digital_clock_top intact.
 // It fixes all implementation parameters to the values constrained by the
 // OpenLane flow and exposes only ordinary core logic ports.  Pad cells, an IO
 // ring, ESD protection and package-specific circuitry are outside this design.
