@@ -36,3 +36,5 @@ docker run --rm \
     -e STD_CELL_LIBRARY=sky130_fd_sc_hd \
     "${openlane_image}" \
     flow.tcl -design /work/openlane -tag "${run_tag}" 2>&1 | tee "${log_file}"
+
+bash "${script_dir}/verify_signoff.sh" "${run_dir}"

@@ -1,0 +1,15 @@
+# KLayout wrapper for the parameterized SKY130A mr.drc runset shipped by the PDK.
+# OpenLane supplies $input and $report; this wrapper makes the checked rule
+# groups explicit and selects the project top cell.
+$feol = "true"
+$beol = "true"
+$offgrid = "true"
+$seal = "false"
+$floating_met = "false"
+$sram_exclude = "true"
+$top_cell = "digital_clock_asic_top"
+$thr = "4"
+
+pdk_root = ENV.fetch("PDK_ROOT")
+runset = File.join(pdk_root, "sky130A", "libs.tech", "klayout", "drc", "sky130A_mr.drc")
+eval(File.read(runset), binding, runset)

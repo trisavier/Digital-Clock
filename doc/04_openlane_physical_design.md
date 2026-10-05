@@ -29,6 +29,9 @@ route, DRC và LVS.
 - Clock `clk`: 50 MHz, `CLOCK_PERIOD=20.0 ns`.
 - Wrapper cố định `CLK_FREQ_HZ=50_000_000`, scan 1 kHz, debounce 20 ms.
 - Floorplan relative, requested core utilization 35%, target density 0.40.
+- CTS sink clustering size 4 để giữ clock fanout trong giới hạn 10.
+- Placement resizer giới hạn dây 90 µm và guard-band slew 50% ở placement/
+  global routing để giữ sạch slew hậu route ở mọi corner.
 - Global routing từ met2; detailed routing cho phép met1 để pin access.
 
 RTL dùng clock-enable cho xung 1 Hz và scan; không có gated/derived clock.
@@ -37,34 +40,34 @@ một đồng hồ mô phỏng tối giản nhưng phản ánh đúng parameter 
 
 ## 4. Synthesis và netlist check
 
-Yosys ánh xạ 1111 logic cells, diện tích mapped cell 11557.3344 µm². Trong đó
-có 218 flip-flops, 893 combinational cells, gồm 157 buffer và 37 inverter.
+Yosys ánh xạ 1368 logic cells, diện tích mapped cell 14093.5168 µm². Trong đó
+có 248 flip-flops, 1120 combinational cells, gồm 176 buffer và 38 inverter.
 Yosys `check` báo 0 problems; Verilator báo 0 errors/0 warnings. Không có latch,
 multiple driver hay combinational loop được báo. Gate-level netlist cuối nằm ở:
 
 ```text
-openlane/runs/RUN_2026.09.24_asic_05/results/final/verilog/gl/digital_clock_asic_top.v
+openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/verilog/gl/digital_clock_asic_top.v
 ```
 
 ## 5. Floorplan, I/O và PDN
 
-Auto-sizing từ diện tích synthesis tạo core 181.70 × 179.52 µm, diện tích
-32618.784 µm². Die là 192.755 × 203.475 µm, diện tích 0.039220823625 mm².
-OpenDP utilization sau placement là 36.61%. I/O được chia theo bốn cạnh qua
+Auto-sizing từ diện tích synthesis tạo core 200.56 × 198.56 µm, diện tích
+39823.1936 µm². Die là 211.705 × 222.425 µm, diện tích 0.047088484625 mm².
+OpenDP utilization sau placement là 36.54%. I/O được chia theo bốn cạnh qua
 `pin_order.cfg`; PDN được tạo tự động với VPWR/VGND, kèm tap/decap cells.
 
 ## 6. Placement và CTS
 
 Global placement, resizer và detailed placement đều hoàn tất. CTS dùng một
 clock root `clk`, không tạo clock logic mới. Typical post-route clock skew report
-là 0.20 ns. Metrics cuối có 1272 non-physical cells; sau khi thêm 1836 decap,
-442 tap và 648 filler, tổng số instance đặt là 4198. Run cuối không cần antenna
+là 0.07 ns. Metrics cuối có 1630 non-physical cells; sau khi thêm 2181 decap,
+562 tap và 790 filler, tổng số instance đặt là 5163. Run cuối không cần antenna
 diode.
 
 ## 7. Routing
 
 Global route bắt đầu từ met2 để tránh đoạn met1 dài gây antenna. Detailed route
-được phép đi xuống met1 để nối pin standard cells. Tổng wire length là 23403 µm.
+được phép đi xuống met1 để nối pin standard cells. Tổng wire length là 31605 µm.
 TritonRoute kết thúc với 0 routing DRC violation.
 
 Các thử nghiệm heuristic diode ở run 02/03 chèn lần lượt 62/106 diode nhưng
@@ -76,64 +79,65 @@ quyết antenna mà không cần heuristic diode.
 
 | Corner                | OpenLane WNS | TNS     | Worst setup slack | Worst hold slack |
 | :-------------------- | -----------: | ------: | ----------------: | ---------------: |
-| RC min                |      0.00 ns | 0.00 ns |           +4.54 ns|          +0.11 ns|
-| RC max                |      0.00 ns | 0.00 ns |           +4.19 ns|          +0.12 ns|
-| RC nominal            |      0.00 ns | 0.00 ns |           +4.38 ns|          +0.11 ns|
-| Typical single-corner |      0.00 ns | 0.00 ns |          +10.03 ns|          +0.31 ns|
+| RC min                |      0.00 ns | 0.00 ns |           +3.92 ns|          +0.11 ns|
+| RC max                |      0.00 ns | 0.00 ns |           +3.69 ns|          +0.12 ns|
+| RC nominal            |      0.00 ns | 0.00 ns |           +3.81 ns|          +0.11 ns|
+| Typical single-corner |      0.00 ns | 0.00 ns |           +9.80 ns|          +0.31 ns|
 
 OpenLane clamp WNS về 0.00 khi không có path vi phạm; không được diễn giải là
 “WNS dương”. Setup và hold violation count đều bằng 0. Single-corner typical
-cũng có 0 max-slew, max-fanout và max-cap violation. Tuy nhiên các báo cáo
-multi-corner còn 7 max-slew warnings nhẹ: slew 0.79–0.85 ns so với giới hạn
-0.75 ns. Thử tăng resizer margin không sửa được ở global stage; margin placement
-50% gây RAM tăng khoảng 6.1 GiB nên run 07 được dừng. Đây là hạn chế được giữ
-minh bạch, không bỏ qua bằng cách tắt STA.
+cũng có 0 max-slew, max-fanout và max-cap violation. Các báo cáo multi-corner
+min/max/nom cũng bằng 0 cho cả ba loại violation. Sau khi thêm stopwatch, sáu
+sink của net giải mã mode ban đầu vượt slew 0.02–0.03 ns ở slow corner. Guard-
+band `PL_RESIZER_MAX_SLEW_MARGIN=50` và `GLB_RESIZER_MAX_SLEW_MARGIN=50` làm
+resizer chọn cell lái khỏe hơn; setup/hold vẫn dương ở mọi corner.
 
 ## 9. DRC, LVS, XOR và antenna
 
 - TritonRoute DRC: 0 violation.
 - Magic sign-off DRC: 0 violation.
-- LVS: circuits match uniquely, 1281 net mỗi phía, 0 error.
+- LVS: circuits match uniquely, 1639 net mỗi phía, 0 error.
 - OpenROAD ARC: 0 pin và 0 net antenna violation.
 - Magic–KLayout GDS XOR: 0 difference.
-- KLayout DRC: không chạy vì SKY130A installation này không có
-  `KLAYOUT_DRC_TECH_SCRIPT`; không ghi thành 0.
+- KLayout DRC: 0 violation với FEOL, BEOL và off-grid đều bật qua
+  `sky130A_full.drc` và runset PDK `sky130A_mr.drc`.
 
 ## 10. PPA
 
 | Chỉ tiêu                   | Giá trị            |
 | :------------------------- | -----------------: |
-| Mapped logic cells         | 1111               |
-| Mapped standard-cell area  | 11557.3344 µm²     |
-| Flip-flops / combinational | 218 / 893          |
-| Buffers / inverters        | 157 / 37           |
-| Core area                  | 32618.784 µm²      |
-| Die area                   | 0.039220823625 mm² |
-| Core utilization           | 36.61%             |
-| Wire length                | 23403 µm           |
+| Mapped logic cells         | 1368               |
+| Mapped standard-cell area  | 14093.5168 µm²     |
+| Flip-flops / combinational | 248 / 1120         |
+| Buffers / inverters        | 176 / 38           |
+| Core area                  | 39823.1936 µm²     |
+| Die area                   | 0.047088484625 mm² |
+| Core utilization           | 36.54%             |
+| Wire length                | 31605 µm           |
 | Clock                      | 20.0 ns, 50 MHz    |
-| Internal power             | 8.53e-04 W         |
-| Switching power            | 2.94e-04 W         |
-| Leakage power              | 8.90e-09 W         |
-| Total power                | 1.15e-03 W         |
+| Internal power             | 1.25e-03 W         |
+| Switching power            | 4.26e-04 W         |
+| Leakage power              | 1.12e-08 W         |
+| Total power                | 1.68e-03 W         |
+| Worst VPWR / VGND IR drop  | 1.09 / 1.06 mV     |
 
 Power là vectorless estimate ở typical corner; không có SAIF/VCD activity nên
-không nên dùng làm cam kết silicon. Ví dụ `8.90e-09 W` là 8.90 nW, không phải
-`8.90e09 W`. IR-drop report thiếu `VSRC_LOC_FILES`, do đó không dùng các số
-IR-drop làm kết luận.
+không nên dùng làm cam kết silicon. IR-drop dùng bốn nguồn được khai báo tại
+các giao điểm met4/met5 trên mỗi rail và PDN được báo connected. Các số này là
+kết quả block-level tái lập được; cần thay source locations khi có pad/package.
 
 ## 11. Phân tích layout và bằng chứng hình ảnh
 
 GDSII cuối:
 
 ```text
-openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asic_top.gds
+openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds
 ```
 
 Mở bằng:
 
 ```bash
-klayout openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asic_top.gds
+klayout openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds
 ```
 
 Danh sách ảnh cần lưu cho báo cáo: synthesis summary; floorplan và PDN;
@@ -143,8 +147,8 @@ từng lớp để phân biệt cell rows, power straps và signal routing.
 
 ## 12. Hạn chế và kết luận
 
-Flow run 05 đã xuất DEF/LEF/netlist/SDF/SPEF/GDS và đạt setup/hold, detailed
-route DRC, Magic DRC, LVS, antenna và GDS XOR. Hạn chế còn lại là 7 max-slew
-warnings trong multi-corner STA, KLayout DRC không có rule script, power chưa có
-activity thực tế và IR-drop chưa có source locations. Thiết kế là core logic,
+Flow `RUN_2026.10.01_stopwatch_07_final` đã xuất DEF/LEF/netlist/SDF/SPEF/GDS và
+đạt setup/hold, slew/fanout/capacitance, detailed-route DRC, Magic DRC, full
+KLayout DRC, LVS, antenna và GDS XOR. Hạn chế còn lại là power chưa có activity
+SAIF/VCD thực tế và mô hình IR-drop chưa có pad/package. Thiết kế là core logic,
 không phải chip-level tapeout package.

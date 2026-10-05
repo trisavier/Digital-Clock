@@ -16,7 +16,8 @@
 đồng hồ số 24 giờ tích hợp một báo thức bằng Verilog HDL. Thiết kế sử dụng một
 clock hệ thống duy nhất và các tín hiệu clock-enable cho bộ đếm thời gian và
 khối quét LED. Hệ thống hỗ trợ chỉnh giờ, chỉnh phút, cài báo thức, bật/tắt báo
-thức, dừng báo thức và chống kích hoạt lại trong cùng phút. Thiết kế được kiểm
+thức, dừng báo thức, chống kích hoạt lại trong cùng phút, bộ đếm ngược MM:SS
+và stopwatch MM:SS có Start/Pause. Thiết kế được kiểm
 chứng bằng testbench tự kiểm tra, lint theo Verilog-2001, synthesis generic và
 luồng ASIC RTL-to-GDSII bằng OpenLane/SKY130. Phạm vi không bao gồm FPGA,
 bitstream hoặc chạy trên board thực tế.
@@ -55,18 +56,18 @@ thuật quét multiplexing.
 | Input  | `clk`, `reset_n`            | Clock và reset đồng bộ tích cực thấp |
 | Input  | `btn_mode`                  | Đổi nhóm chế độ                      |
 | Input  | `btn_next`                  | Chọn trường giờ/phút                 |
-| Input  | `btn_up`                    | Tăng giá trị đang chọn               |
-| Input  | `btn_stop`                  | Dừng báo thức                        |
+| Input  | `btn_up`                    | Tăng giá trị; Reset stopwatch khi Pause |
+| Input  | `btn_stop`                  | Dừng báo thức; Start/Pause timer/stopwatch |
 | Input  | `btn_alarm_enable`          | Bật/tắt báo thức                     |
 | Output | `seg[6:0]`, `an[3:0]`, `dp` | Điều khiển LED 7 đoạn                |
-| Output | `alarm_out`                 | Báo thức đang hoạt động              |
+| Output | `alarm_out`                 | Báo thức hoặc timer đang cảnh báo    |
 | Output | `alarm_enabled_led`         | Trạng thái bật báo thức              |
 
 ## 3.2 Các trạng thái
 
-FSM gồm `NORMAL_MODE`, `SET_TIME_HOUR`, `SET_TIME_MINUTE`, `SET_ALARM_HOUR`
-và `SET_ALARM_MINUTE`. `btn_mode` đổi nhóm chức năng, còn `btn_next` chuyển
-giữa trường giờ và phút.
+FSM gồm `NORMAL_MODE`, hai trạng thái chỉnh thời gian, hai trạng thái chỉnh báo
+thức, hai trạng thái chỉnh timer và `STOPWATCH_MODE`. `btn_mode` đổi nhóm chức năng, còn
+`btn_next` chuyển giữa các trường cần chỉnh.
 
 # Chương 4. Thiết kế kiến trúc
 
@@ -82,13 +83,15 @@ Trình bày giao diện và hoạt động của từng module trong `rtl/`. Nh�
 - Bộ đếm thời gian giới hạn giờ 0–23 và phút/giây 0–59.
 - Bộ conditioner có hai FF đồng bộ, debounce và tạo pulse một chu kỳ.
 - Báo thức có timer 60 giây và cờ suppression theo phút.
+- Countdown timer đếm MM:SS, hỗ trợ Start/Pause, chạy nền và giữ cờ hoàn tất.
+- Stopwatch đếm MM:SS, hỗ trợ Start/Pause, chạy nền và chỉ Reset khi Pause.
 - Toàn bộ RTL tương thích Verilog-2001 và không dùng primitive riêng của hãng.
 
 # Chương 6. Mô phỏng và kiểm chứng
 
 Testbench sử dụng `CLK_FREQ_HZ=100` và `DEBOUNCE_MS=0` cho DUT để giảm thời
 gian chạy. Một instance conditioner riêng được dùng để kiểm tra debounce thật.
-Kết quả hiện tại gồm 18 test case với 47/47 điểm kiểm tra PASS.
+Kết quả hiện tại gồm 22 test case với 87/87 điểm kiểm tra PASS.
 
 Các waveform cần trình bày được liệt kê trong `doc/simulation/README.md`.
 
@@ -100,17 +103,20 @@ Top `digital_clock_asic_top` được triển khai bằng OpenLane 1.0.2 với S
 floorplan, PDN, placement, CTS, routing, STA và sign-off; số liệu chi tiết nằm
 trong `doc/04_openlane_physical_design.md`.
 
-Kết quả chính gồm 1111 mapped logic cells, core area 32618.784 µm², setup/hold
-0 violation, TritonRoute/Magic DRC 0/0, LVS clean và antenna 0/0. KLayout DRC
-không chạy do PDK thiếu tech script và không được tuyên bố bằng 0.
+Kết quả chính gồm 1368 mapped logic cells, core area 39823.1936 µm², setup/hold
+và slew/fanout/capacitance 0 violation ở mọi corner, TritonRoute/Magic/KLayout
+DRC đều bằng 0, LVS clean và antenna 0/0.
+
+Run chính thức `RUN_2026.10.01_stopwatch_07_final` đã bao gồm countdown timer
+và stopwatch.
 
 # Chương 8. Kết luận
 
 Thiết kế đã hoàn thành các chức năng cốt lõi của đồng hồ số và báo thức, được
 chia module rõ ràng, kiểm chứng tự động và triển khai đến GDSII ở mức ASIC core.
-Đồ án không triển khai FPGA hoặc board thực tế. Các giới hạn còn lại gồm
-KLayout DRC chưa có rule script, power vectorless, IR-drop thiếu source location
-và chưa có pad ring/IO/ESD/package.
+Đồ án không triển khai FPGA hoặc board thực tế. Các giới hạn còn lại gồm power
+vectorless, nguồn IR-drop mới là mô hình block-level và chưa có pad
+ring/IO/ESD/package.
 
 # Tài liệu tham khảo
 

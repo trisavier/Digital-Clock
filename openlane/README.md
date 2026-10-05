@@ -30,6 +30,8 @@ này chỉ dùng cú pháp OpenLane 1 `flow.tcl` và `config.json`.
 - RTL cố định `CLK_FREQ_HZ=50_000_000`, `SCAN_FREQ_HZ=1_000`,
   `DEBOUNCE_MS=20` trong wrapper.
 - Relative floorplan: target core utilization 35%, placement density 0.40.
+- CTS sink clustering size 4 để giữ clock fanout trong giới hạn 10.
+- Placement/global resizer dùng max-slew margin 50%; placement max-wire 90 µm.
 - Global signal routing bắt đầu từ `met2`; detailed routing được phép dùng
   `met1` để tiếp cận pin standard cell. Cặp cấu hình này loại antenna violation
   mà không cần chèn hàng trăm heuristic diode.
@@ -46,6 +48,7 @@ openlane/
 ├── README.md
 ├── scripts/
 │   ├── run_flow.sh
+│   ├── verify_signoff.sh
 │   └── collect_metrics.sh
 ├── reports/                 # báo cáo tóm tắt được lưu trong Git
 └── runs/                    # artifact OpenLane, bị .gitignore bỏ qua
@@ -58,7 +61,7 @@ openlane/
 Không dùng lại tag cũ; script chủ động từ chối ghi đè run đã có.
 
 ```bash
-cd /home/minhtri/Digital_Clock_2.0/Digital-Clock
+cd /home/minhtri/Digital_Clock_2.0/test/Digital-Clock
 make check
 ./openlane/scripts/run_flow.sh RUN_$(date +%Y.%m.%d_%H.%M.%S)
 ./openlane/scripts/collect_metrics.sh RUN_YYYY.MM.DD_HH.MM.SS
@@ -72,20 +75,25 @@ OPENLANE_IMAGE=ghcr.io/the-openroad-project/openlane:<tag> \
 ./openlane/scripts/run_flow.sh RUN_custom
 ```
 
-Run được chọn làm bằng chứng cuối là `RUN_2026.09.24_asic_05`. Các file chính:
+Sau khi OpenLane hoàn tất, script buộc cả bốn báo cáo STA phải có 0
+slew/fanout/cap violation và KLayout report phải có 0 item. Nếu một kiểm tra
+tái xuất hiện lỗi, lệnh trả exit code khác 0 thay vì chỉ dựa vào dòng
+`Flow complete`.
 
-- Metrics: `runs/RUN_2026.09.24_asic_05/reports/metrics.csv`
-- Manufacturability: `runs/RUN_2026.09.24_asic_05/reports/manufacturability.rpt`
-- GDSII: `runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asic_top.gds`
-- DEF: `runs/RUN_2026.09.24_asic_05/results/final/def/digital_clock_asic_top.def`
-- LEF: `runs/RUN_2026.09.24_asic_05/results/final/lef/digital_clock_asic_top.lef`
-- Gate-level netlist: `runs/RUN_2026.09.24_asic_05/results/final/verilog/gl/digital_clock_asic_top.v`
+Run được chọn làm bằng chứng cuối là `RUN_2026.10.01_stopwatch_07_final`. Các file chính:
+
+- Metrics: `runs/RUN_2026.10.01_stopwatch_07_final/reports/metrics.csv`
+- Manufacturability: `runs/RUN_2026.10.01_stopwatch_07_final/reports/manufacturability.rpt`
+- GDSII: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds`
+- DEF: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/def/digital_clock_asic_top.def`
+- LEF: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/lef/digital_clock_asic_top.lef`
+- Gate-level netlist: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/verilog/gl/digital_clock_asic_top.v`
 - SPEF/SDF: dưới `results/final/spef/` và `results/final/sdf/`.
 
 Mở layout bằng KLayout trên WSL/Linux:
 
 ```bash
-klayout openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asic_top.gds
+klayout openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds
 ```
 
 ## Các lần tinh chỉnh và lỗi đã gặp
@@ -99,18 +107,27 @@ klayout openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asi
 | 05  | `RT_MIN_LAYER=met2`, `DRT_MIN_LAYER=met1`, heuristic off | Flow hoàn tất; DRC/LVS/antenna sạch                                      |
 | 06  | Thử tăng global-resizer slew margin                      | Kết quả vật lý không đổi so với run 05                                   |
 | 07  | Thử tăng placement-resizer slew margin                   | Dừng có kiểm soát do RAM tăng ~6.1 GiB và bước resize không hội tụ nhanh |
+| timer_01 | Countdown timer, CTS cluster 8                     | Flow sạch DRC/LVS/antenna nhưng còn 1 clock max-fanout violation          |
+| timer_02 | CTS cluster 4                                      | Run trung gian; fanout sạch nhưng còn 2 max-corner slew violations         |
+| timer_03/04 | Thử placement slew margin 30%/40%               | Không giảm 2 slow-corner slew warnings; không dùng làm run chính          |
+| timer_05/06 | Thử max wire global/synthesis sizing            | Không xử lý được 2 max-corner slew violations                             |
+| timer_07/08/09 | Placement max-wire 50/80/90 µm               | 90 µm sạch mọi corner với ít buffer nhất trong ba cấu hình                 |
+| timer_10 | KLayout runset và nguồn IR-drop                    | KLayout BEOL/off-grid sạch; IR-drop dùng bốn nguồn mỗi rail                |
+| timer_11 | Full KLayout FEOL/BEOL/off-grid                    | Run chính thức; toàn bộ sign-off sạch                                      |
+| stopwatch_01/03/05 | Thêm stopwatch, thử max-wire 90/80 µm     | Flow/GDS sạch nhưng còn 6 max-slew ở slow corner                           |
+| stopwatch_04 | Thử fanout constraint 5                        | Không dùng: giới hạn này áp cả clock tree, tạo 8 max-fanout violations      |
+| stopwatch_06 | Tách BCD display để giảm fanout                | Không dùng: diện tích tăng và dời điểm slew yếu sang decode FSM             |
+| stopwatch_07 | Guard-band slew 50% ở placement/global resizer | Run chính thức mới; 4/4 corner và toàn bộ sign-off sạch                     |
 
 Lưu ý báo cáo:
 
-- Magic DRC và TritonRoute DRC đều bằng 0. PDK này không cung cấp
-  `KLAYOUT_DRC_TECH_SCRIPT`, nên KLayout DRC bị skip; KLayout vẫn stream GDS và
-  XOR với Magic, kết quả 0 difference.
-- IR-drop được chạy nhưng thiếu `VSRC_LOC_FILES`; các số IR-drop không đủ tin
-  cậy và không được dùng làm kết luận.
+- Magic, TritonRoute và KLayout FEOL/BEOL/off-grid DRC đều bằng 0. Wrapper
+  `sky130A_full.drc` bật rõ các nhóm rule trong runset `sky130A_mr.drc` của PDK.
+- IR-drop dùng bốn nguồn tại giao điểm stripe met4/met5 trên mỗi rail: worst
+  VPWR/VGND là 1.09/1.06 mV. Đây là mô hình block-level, không phải package.
 - Power là ước lượng vectorless ở typical corner, không phải kết quả từ SAIF/VCD
   activity thực tế.
-- STA multi-corner còn 7 max-slew warnings nhẹ; setup/hold, fanout và capacitance
-  đều không có violation. Chi tiết nằm trong tài liệu physical-design.
+- STA setup/hold và slew/fanout/capacitance đều không có violation ở mọi corner.
 
 ## Danh sách ảnh cần chụp
 

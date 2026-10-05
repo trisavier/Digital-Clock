@@ -20,6 +20,8 @@
 - Manual hour and minute adjustment.
 - One configurable HH:MM alarm.
 - Alarm enable, STOP and 60-second timeout.
+- Configurable MM:SS countdown with Start/Pause and background operation.
+- MM:SS stopwatch: STOP for Start/Pause and UP to Reset while paused.
 - Four-digit multiplexed seven-segment display.
 - Parameterized system-clock frequency.
 
@@ -29,14 +31,16 @@
 - FSM for mode and field selection.
 - Time counter and alarm register.
 - Alarm comparison, timer and suppression logic.
+- Countdown timer with a latched completion indication.
+- Stopwatch with background counting and paused-only reset.
 - Display multiplexer and seven-segment decoder.
 
 Insert the system block diagram from the README.
 
 ## Slide 5 — Control FSM
 
-- Five explicit states.
-- `btn_mode`: Normal → Set Time → Set Alarm → Normal.
+- Eight explicit states.
+- `btn_mode`: Normal → Set Time → Set Alarm → Set Timer → Stopwatch → Normal.
 - `btn_next`: Hour ↔ Minute inside a setting mode.
 - `btn_up`: Increment the selected field.
 
@@ -61,8 +65,8 @@ Insert the FSM diagram from the README.
 
 - Self-checking top-level testbench.
 - Simulation clock reduced to 100 Hz.
-- 18 test cases and 47 automated check points.
-- Icarus Verilog result: 47 PASS, 0 FAIL.
+- 22 test cases and 87 automated check points.
+- Icarus Verilog result: 87 PASS, 0 FAIL.
 - Verilator strict Verilog-2001 lint: PASS.
 
 Insert waveform screenshots for rollover, alarm trigger, STOP and timeout.
@@ -71,7 +75,7 @@ Insert waveform screenshots for rollover, alarm trigger, STOP and timeout.
 
 - Flow: OpenLane 1.0.2, SKY130A, `sky130_fd_sc_hd`.
 - ASIC top: `digital_clock_asic_top`, 50 MHz clock, 20 ns period.
-- 1111 mapped logic cells; core area: 32618.784 µm².
+- 1368 mapped logic cells; core area: 39823.1936 µm².
 - Floorplan, PDN, placement, CTS and routing completed.
 - Final GDSII generated from the official OpenLane run.
 
@@ -82,8 +86,9 @@ Insert the floorplan, placement, routing and GDS overview images.
 - Setup/hold violations: 0/0.
 - TritonRoute/Magic DRC violations: 0/0.
 - LVS: clean; antenna violations: 0 pin / 0 net.
-- KLayout DRC: not run because the installed PDK has no technology script.
-- Remaining limitation: seven multi-corner max-slew warnings.
+- KLayout FEOL/BEOL/off-grid DRC: 0 violations.
+- Slew/fanout/capacitance violations: 0 at every analyzed corner.
+- Remaining limits: vectorless power and a block-level, four-source IR model.
 
 ## Slide 11 — Conclusion
 
@@ -92,6 +97,7 @@ Insert the floorplan, placement, routing and GDS overview images.
 - The RTL passed strict lint and generic synthesis checks.
 - The core-level OpenLane flow completed and produced GDSII.
 - FPGA implementation and on-board validation are outside the project scope.
+- The official OpenLane run includes the countdown timer and stopwatch.
 
 ## Slide 12 — Questions and Answers
 

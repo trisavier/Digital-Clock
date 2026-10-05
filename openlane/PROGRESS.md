@@ -1,19 +1,24 @@
 # Trạng thái RTL-to-GDSII
 
-> Cập nhật gần nhất: 2026-09-24, Asia/Bangkok  
-> Trạng thái tổng thể: **Đã hoàn tất core-level RTL-to-GDSII**  
-> Run chính thức đang giữ: `RUN_2026.09.24_asic_05`
+> Cập nhật gần nhất: 2026-10-01, Asia/Bangkok
+>
+> Trạng thái tổng thể: **Countdown timer và stopwatch đã hoàn tất core-level RTL-to-GDSII**
+>
+> Run chính thức: `RUN_2026.10.01_stopwatch_07_final`
 
 ## Tóm tắt nhanh
 
-- Regression RTL cuối: **47 PASS, 0 FAIL**.
+- Regression RTL hiện tại: **87 PASS, 0 FAIL** (bao gồm countdown timer và stopwatch).
 - Verilator lint cho top RTL/generic và ASIC: **PASS**.
 - Yosys check cho hai top: **0 problems**.
 - OpenLane flow: **flow completed**.
 - Setup/hold violations: **0 / 0**.
 - TritonRoute DRC / Magic DRC: **0 / 0**.
-- LVS: **clean**, 1281 net khớp ở hai phía.
+- LVS: **clean**, 1639 net khớp ở hai phía.
 - Antenna violations: **0 pin / 0 net**.
+- KLayout FEOL/BEOL/off-grid DRC: **0 violation**.
+- Max slew/fanout/cap violations ở min/max/nom/typical: **0 / 0 / 0**.
+- IR-drop bốn nguồn: **VPWR 1.09 mV / VGND 1.06 mV** worst-case.
 - GDSII: **đã tạo và đã kiểm tra còn tồn tại**.
 
 ## Tiến độ từng bước
@@ -27,25 +32,26 @@
 | 5   | ASIC wrapper                         | ✅ Xong     | `rtl/digital_clock_asic_top.v`              |
 | 6   | Lint/synthesis wrapper               | ✅ Xong     | Verilator sạch; Yosys 0 problems            |
 | 7   | OpenLane configuration               | ✅ Xong     | `config.json`, 20 ns, core util 35%         |
-| 8   | Logic synthesis                      | ✅ Xong     | 1111 mapped logic cells                     |
-| 9   | Floorplan và I/O placement           | ✅ Xong     | Core 181.70 × 179.52 µm                     |
+| 8   | Logic synthesis                      | ✅ Xong     | 1368 mapped logic cells                     |
+| 9   | Floorplan và I/O placement           | ✅ Xong     | Core 200.56 × 198.56 µm                     |
 | 10  | PDN                                  | ✅ Xong     | VPWR/VGND, tap/decap đã chèn                |
-| 11  | Global/detailed placement            | ✅ Xong     | OpenDP utilization 36.61%                   |
-| 12  | CTS                                  | ✅ Xong     | Clock duy nhất `clk`, skew typical 0.20 ns  |
-| 13  | Global/detailed routing              | ✅ Xong     | Wire length 23403 µm; route DRC 0           |
+| 11  | Global/detailed placement            | ✅ Xong     | OpenDP utilization 36.54%                   |
+| 12  | CTS                                  | ✅ Xong     | Cluster size 4; skew typical 0.07 ns        |
+| 13  | Global/detailed routing              | ✅ Xong     | Wire length 31605 µm; route DRC 0           |
 | 14  | Parasitic extraction và STA          | ✅ Xong     | Setup/hold 0 violation                      |
 | 15  | Magic DRC                            | ✅ Xong     | 0 violation                                 |
 | 16  | LVS                                  | ✅ Xong     | Circuits match uniquely                     |
 | 17  | Antenna check                        | ✅ Xong     | 0 pin, 0 net violation                      |
 | 18  | KLayout GDS XOR                      | ✅ Xong     | 0 difference                                |
-| 19  | KLayout DRC                          | ⚠️ Skipped  | PDK thiếu `KLAYOUT_DRC_TECH_SCRIPT`         |
+| 19  | KLayout DRC                          | ✅ Xong     | FEOL/BEOL/off-grid, 0 violation              |
 | 20  | Xuất DEF/LEF/netlist/SDF/SPEF/GDS    | ✅ Xong     | Nằm trong `results/final/`                  |
-| 21  | Regression cuối                      | ✅ Xong     | 47 PASS, 0 FAIL; cả hai top lint/synth sạch |
+| 21  | Regression RTL hiện tại              | ✅ Xong     | 87 PASS, 0 FAIL; cả hai top lint/synth sạch |
 | 22  | Tài liệu và bảng PPA                 | ✅ Xong     | `doc/04_openlane_physical_design.md`        |
+
 ## Artifact đang dùng
 
 ```text
-openlane/runs/RUN_2026.09.24_asic_05/
+openlane/runs/RUN_2026.10.01_stopwatch_07_final/
 ├── reports/metrics.csv
 ├── reports/manufacturability.rpt
 └── results/final/
@@ -60,32 +66,30 @@ openlane/runs/RUN_2026.09.24_asic_05/
 GDSII chính:
 
 ```text
-openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asic_top.gds
+openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds
 ```
 
 ## Kết quả chính hiện tại
 
 | Chỉ tiêu                             |                          Giá trị |
 |--------------------------------------|---------------------------------:|
-| Mapped logic cells                   |                             1111 |
-| Mapped standard-cell area            |                   11557.3344 µm² |
-| Flip-flops / combinational cells     |                        218 / 893 |
-| Core area                            |                    32618.784 µm² |
-| Die area                             |               0.039220823625 mm² |
-| Core utilization                     |                           36.61% |
-| Worst multi-corner setup slack       |                         +4.19 ns |
+| Mapped logic cells                   |                             1368 |
+| Mapped standard-cell area            |                   14093.5168 µm² |
+| Flip-flops / combinational cells     |                       248 / 1120 |
+| Core area                            |                   39823.1936 µm² |
+| Die area                             |                0.047088484625 mm²|
+| Core utilization                     |                           36.54% |
+| Worst multi-corner setup slack       |                         +3.69 ns |
 | Worst multi-corner hold slack        |                         +0.11 ns |
-| Internal / switching / leakage power | 8.53e-04 / 2.94e-04 / 8.90e-09 W |
-| Total power                          |                       1.15e-03 W |
+| Internal / switching / leakage power | 1.25e-03 / 4.26e-04 / 1.12e-08 W |
+| Total power                          |                       1.68e-03 W |
+
 ## Vấn đề còn mở
 
-- Multi-corner STA còn 7 max-slew warnings nhẹ, 0.79–0.85 ns so với giới hạn
-  0.75 ns. Setup, hold, fanout và capacitance vẫn đạt.
-- KLayout DRC chưa chạy vì PDK không có tech script; Magic và TritonRoute DRC
-  đều bằng 0.
-- IR-drop thiếu `VSRC_LOC_FILES`, nên chưa dùng làm kết luận.
 - Power là vectorless estimate, chưa dùng SAIF/VCD activity thực tế.
 - Layout mới ở mức core; chưa có pad ring, ESD, package hay chip-level IO.
+- Bốn nguồn IR-drop là mô hình block-level; cần thay bằng vị trí pad/bump thực
+  khi có package.
 
 ## Quy ước cập nhật file này
 

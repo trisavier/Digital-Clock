@@ -23,7 +23,7 @@ from matplotlib.patches import Rectangle
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN = ROOT / "openlane" / "runs" / "RUN_2026.09.24_asic_05"
+RUN = ROOT / "openlane" / "runs" / "RUN_2026.10.01_stopwatch_07_final"
 OUTPUT_DIR = ROOT / "doc" / "physical"
 
 FLOORPLAN_DEF = RUN / "results" / "floorplan" / "digital_clock_asic_top.def"
@@ -34,6 +34,7 @@ FINAL_GDS = RUN / "results" / "final" / "gds" / "digital_clock_asic_top.gds"
 SYNTH_STAT = RUN / "reports" / "synthesis" / "1-synthesis.AREA_0.stat.rpt"
 MAGIC_DRC = RUN / "reports" / "signoff" / "drc.rpt"
 LVS_REPORT = RUN / "reports" / "signoff" / "39-digital_clock_asic_top.lvs.rpt"
+KLAYOUT_DRC = RUN / "reports" / "signoff" / "41-magic.lydrc"
 
 
 @dataclass
@@ -392,16 +393,16 @@ def render_signoff_cards() -> None:
         [
             ("TritonRoute detailed-route DRC", "0 violations", "PASS"),
             ("Magic sign-off DRC", "0 violations", "PASS"),
-            ("KLayout DRC", "Not run: tech script unavailable", "LIMIT"),
+            ("KLayout FEOL/BEOL/off-grid DRC", "0 violations", "PASS"),
         ],
-        MAGIC_DRC,
+        KLAYOUT_DRC,
     )
     render_status_card(
         "08_lvs_summary.png",
         "Layout-versus-schematic summary",
         [
-            ("Extracted layout nets", "1281", "PASS"),
-            ("Schematic nets", "1281", "PASS"),
+            ("Extracted layout nets", "1639", "PASS"),
+            ("Schematic nets", "1639", "PASS"),
             ("Net/device/pin/property mismatches", "0", "PASS"),
             ("Final LVS result", "Circuits match uniquely", "PASS"),
         ],

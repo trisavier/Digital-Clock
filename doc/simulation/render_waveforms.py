@@ -3,7 +3,7 @@
 
 The script intentionally has no simulator dependency.  It reads the existing
 Icarus Verilog VCD, locates the relevant testbench events, and exports the
-eight evidence images listed in doc/simulation/README.md.
+ten evidence images listed in doc/simulation/README.md.
 """
 
 from __future__ import annotations
@@ -120,6 +120,13 @@ MM = f"{TB}.tb_mm[5:0]"
 SS = f"{TB}.tb_ss[5:0]"
 STATE = f"{TB}.tb_state[2:0]"
 ALARM_OUT = f"{TB}.alarm_out"
+TIMER_MM = f"{TB}.tb_timer_mm[5:0]"
+TIMER_SS = f"{TB}.tb_timer_ss[5:0]"
+TIMER_RUNNING = f"{TB}.tb_timer_running"
+TIMER_DONE = f"{TB}.tb_timer_done"
+STOPWATCH_MM = f"{TB}.tb_stopwatch_mm[5:0]"
+STOPWATCH_SS = f"{TB}.tb_stopwatch_ss[5:0]"
+STOPWATCH_RUNNING = f"{TB}.tb_stopwatch_running"
 
 
 def previous_value(changes: list[tuple[int, str]], index: int) -> str:
@@ -149,6 +156,26 @@ def find_rise(vcd: VCD, path: str, occurrence: int = 1) -> int:
             if found == occurrence:
                 return time
     raise RuntimeError(f"Cannot locate rising edge #{occurrence} for {path}")
+
+
+def find_fall(vcd: VCD, path: str, occurrence: int = 1) -> int:
+    found = 0
+    changes = vcd.changes(path)
+    for index, (time, value) in enumerate(changes):
+        if previous_value(changes, index) == "1" and value == "0":
+            found += 1
+            if found == occurrence:
+                return time
+    raise RuntimeError(f"Cannot locate falling edge #{occurrence} for {path}")
+
+
+def find_nonzero_to_zero_after(vcd: VCD, path: str, after_time: int) -> int:
+    changes = vcd.changes(path)
+    for index, (time, value) in enumerate(changes):
+        before = as_int(previous_value(changes, index))
+        if time > after_time and before not in (None, 0) and as_int(value) == 0:
+            return time
+    raise RuntimeError(f"Cannot locate nonzero-to-zero transition for {path}")
 
 
 def find_timeout_fall(vcd: VCD, path: str, minimum_high_time: int) -> tuple[int, int]:
@@ -234,7 +261,7 @@ def render(
                     )
                 )
                 timer_milestone = (
-                    label == "alarm_timer"
+                    label in {"alarm_timer", "timer_ss", "stopwatch_ss"}
                     and as_int(value) is not None
                     and (as_int(value) % 10 == 0 or as_int(value) == 59)
                 )
@@ -251,21 +278,22 @@ def render(
                     )
 
     if markers:
-        for marker_time, marker_label in markers:
+        for marker_index, (marker_time, marker_label) in enumerate(markers):
             x = marker_time / 1e6
             axis.axvline(x, color="#dc2626", linewidth=1.0, linestyle="--")
             axis.text(
                 x,
-                len(signals) + 0.05,
+                len(signals) + 0.02 + 0.22 * (marker_index % 2),
                 marker_label,
-                ha="center",
+                ha="left",
                 va="bottom",
                 fontsize=8,
                 color="#b91c1c",
+                rotation=25,
             )
 
     axis.set_xlim(start / 1e6, end / 1e6)
-    axis.set_ylim(-0.15, len(signals) + 0.55)
+    axis.set_ylim(-0.15, len(signals) + 0.82)
     axis.set_yticks([len(signals) - 1 - row + 0.28 for row in range(len(signals))])
     axis.set_yticklabels([signal[0] for signal in signals], fontsize=9)
     axis.set_xlabel("Simulation time (µs); testbench acceleration: 1 simulated second = 1 µs")
@@ -293,6 +321,16 @@ def main() -> None:
     stop_pulse = find_rise(vcd, f"{TB}.dut.btn_stop_pulse", 1)
     timeout_rise, timeout_fall = find_timeout_fall(vcd, ALARM_OUT, 55_000 * ns)
     display_time = find_time_value(vcd, 12, 34)
+    timer_start = find_rise(vcd, TIMER_RUNNING, 1)
+    timer_pause = find_fall(vcd, TIMER_RUNNING, 1)
+    timer_resume = find_rise(vcd, TIMER_RUNNING, 2)
+    timer_finish = find_rise(vcd, TIMER_DONE, 1)
+    timer_ack = find_fall(vcd, TIMER_DONE, 1)
+    stopwatch_start = find_rise(vcd, STOPWATCH_RUNNING, 1)
+    stopwatch_pause = find_fall(vcd, STOPWATCH_RUNNING, 1)
+    stopwatch_reset = find_nonzero_to_zero_after(
+        vcd, STOPWATCH_SS, stopwatch_pause
+    )
 
     render(
         vcd,
@@ -438,6 +476,54 @@ def main() -> None:
             ("an", f"{TB}.an[3:0]", "bin4"),
             ("seg", f"{TB}.seg[6:0]", "bin7"),
             ("dp", f"{TB}.dp", "digital"),
+        ],
+    )
+
+    render(
+        vcd,
+        "09_countdown_timer.png",
+        "TC19–TC21 — Countdown setup, Start/Pause, background run and completion",
+        timer_start - 1_000 * ns,
+        timer_ack + 700 * ns,
+        [
+            ("state", STATE, "dec"),
+            ("stop_pulse", f"{TB}.dut.btn_stop_pulse", "digital"),
+            ("tick_1hz", f"{TB}.dut.u_tick_gen.tick_1hz", "digital"),
+            ("timer_mm", TIMER_MM, "dec"),
+            ("timer_ss", TIMER_SS, "dec"),
+            ("timer_running", TIMER_RUNNING, "digital"),
+            ("timer_done", TIMER_DONE, "digital"),
+            ("alarm_out", ALARM_OUT, "digital"),
+        ],
+        [
+            (timer_start, "start"),
+            (timer_pause, "pause"),
+            (timer_resume, "resume"),
+            (timer_finish, "00:00 / done"),
+            (timer_ack, "ack"),
+        ],
+    )
+
+    render(
+        vcd,
+        "10_stopwatch.png",
+        "TC22 — Stopwatch MM:SS: Start/Pause, background count and paused Reset",
+        stopwatch_start - 500 * ns,
+        stopwatch_reset + 500 * ns,
+        [
+            ("state", STATE, "dec"),
+            ("stop_pulse", f"{TB}.dut.btn_stop_pulse", "digital"),
+            ("up_pulse", f"{TB}.dut.btn_up_pulse", "digital"),
+            ("tick_1hz", f"{TB}.dut.u_tick_gen.tick_1hz", "digital"),
+            ("stopwatch_mm", STOPWATCH_MM, "dec"),
+            ("stopwatch_ss", STOPWATCH_SS, "dec"),
+            ("stopwatch_running", STOPWATCH_RUNNING, "digital"),
+            ("wall_clock_ss", SS, "dec"),
+        ],
+        [
+            (stopwatch_start, "STOP / start"),
+            (stopwatch_pause, "STOP / pause"),
+            (stopwatch_reset, "UP / reset while paused"),
         ],
     )
 

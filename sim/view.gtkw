@@ -1,10 +1,10 @@
 [*]
 [*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
 [*]
-[dumpfile] "/home/minhtri/Digital_Clock_2.0/Digital-Clock/sim/tb_digital_clock_top.vcd"
-[dumpfile_mtime] "Tue Sep 29 14:11:23 2026"
-[dumpfile_size] 464887
-[savefile] "/home/minhtri/Digital_Clock_2.0/Digital-Clock/sim/view.gtkw"
+[dumpfile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/tb_digital_clock_top.vcd"
+[dumpfile_mtime] "Thu Oct  1 01:40:41 2026"
+[dumpfile_size] 809966
+[savefile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/view.gtkw"
 [timestart] 0
 [size] 1400 900
 [pos] -1 -1
@@ -36,6 +36,8 @@ tb_digital_clock_top.dut.inc_time_hh
 tb_digital_clock_top.dut.inc_time_mm
 tb_digital_clock_top.dut.inc_alarm_hh
 tb_digital_clock_top.dut.inc_alarm_mm
+tb_digital_clock_top.dut.inc_timer_mm
+tb_digital_clock_top.dut.inc_timer_ss
 @200
 -=== 4. THỜI GIAN THỰC ===
 @24
@@ -58,7 +60,31 @@ tb_digital_clock_top.dut.u_alarm_ctrl.time_match
 tb_digital_clock_top.dut.u_alarm_ctrl.trigger
 tb_digital_clock_top.dut.u_alarm_ctrl.alarm_suppressed
 @200
--=== 6. QUÉT LED 7 ĐOẠN ===
+-=== 6. BỘ ĐẾM NGƯỢC (COUNTDOWN TIMER) ===
+@24
+tb_digital_clock_top.tb_timer_mm[5:0]
+tb_digital_clock_top.tb_timer_ss[5:0]
+@28
+tb_digital_clock_top.tb_timer_running
+tb_digital_clock_top.tb_timer_done
+tb_digital_clock_top.dut.show_timer
+tb_digital_clock_top.dut.timer_button_pulse
+tb_digital_clock_top.dut.btn_stop_pulse
+tb_digital_clock_top.alarm_out
+@200
+-=== 7. ĐỒNG HỒ BẤM GIỜ (STOPWATCH) ===
+@24
+tb_digital_clock_top.tb_stopwatch_mm[5:0]
+tb_digital_clock_top.tb_stopwatch_ss[5:0]
+@28
+tb_digital_clock_top.tb_stopwatch_running
+tb_digital_clock_top.dut.show_stopwatch
+tb_digital_clock_top.dut.stopwatch_button_pulse
+tb_digital_clock_top.dut.stopwatch_reset_pulse
+tb_digital_clock_top.dut.btn_stop_pulse
+tb_digital_clock_top.dut.btn_up_pulse
+@200
+-=== 8. QUÉT LED 7 ĐOẠN ===
 @24
 tb_digital_clock_top.dut.d3[3:0]
 tb_digital_clock_top.dut.d2[3:0]

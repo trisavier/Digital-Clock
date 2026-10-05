@@ -34,9 +34,11 @@
 | Clock mặc định | 50 MHz (tham số `CLK_FREQ_HZ`)                                         |
 | Hiển thị       | LED 7 đoạn 4 chữ số (HH:MM), dấu chấm đổi trạng thái mỗi giây          |
 | Báo thức       | 1 báo thức HH:MM, tự tắt sau 60 giây hoặc khi nhấn STOP                |
+| Đếm ngược      | Timer MM:SS, Start/Pause, chạy nền và báo khi về 00:00                 |
+| Bấm giờ        | Stopwatch MM:SS, Start/Pause bằng STOP, Reset bằng UP khi Pause        |
 | Mô phỏng       | Icarus Verilog 10+ / ModelSim / QuestaSim                              |
 | Synthesis      | Yosys generic và OpenLane/SKY130 ASIC                                  |
-| Kết quả TB     | **18 test cases, 47/47 check points PASSED**                           |
+| Kết quả TB     | **22 test cases, 87/87 check points PASSED**                           |
 
 ---
 
@@ -49,7 +51,9 @@ Digital_Clock/
 │   ├── button_conditioner.v      # Đồng bộ + chống dội + edge detect
 │   ├── time_counter.v            # Bộ đếm HH:MM:SS
 │   ├── alarm_register.v          # Thanh ghi thời gian báo thức
-│   ├── control_fsm.v             # FSM 5 trạng thái
+│   ├── control_fsm.v             # FSM 8 trạng thái
+│   ├── countdown_timer.v         # Bộ đếm ngược MM:SS
+│   ├── stopwatch.v               # Đồng hồ bấm giờ MM:SS
 │   ├── alarm_controller.v        # Logic kích hoạt / dừng báo thức
 │   ├── seven_segment_decoder.v   # Giải mã BCD → 7 đoạn
 │   ├── display_driver.v          # Quét 4 chữ số
@@ -86,9 +90,11 @@ graph TD
     TG -->|tick_1hz| TC["time_counter\n(HH:MM:SS)"]
     TG -->|scan_tick| DD["display_driver\n(4-digit mux)"]
     TG -->|tick_1hz| AC["alarm_controller"]
+    TG -->|tick_1hz| CT["countdown_timer\n(MM:SS)"]
+    TG -->|tick_1hz| SW["stopwatch\n(MM:SS)"]
 
     BTN["Buttons\n(mode/next/up/stop/alarm_en)"] --> BC["button_conditioner ×5\n(sync+debounce+edge)"]
-    BC -->|pulses| FSM["control_fsm\n(5 states)"]
+    BC -->|pulses| FSM["control_fsm\n(8 states)"]
 
     FSM -->|count_en, inc_hh, inc_mm| TC
     FSM -->|inc_alarm_hh, inc_alarm_mm| AR["alarm_register\n(alarm HH:MM + en)"]
@@ -96,6 +102,8 @@ graph TD
 
     BC -->|alarm_en_pulse| AR
     BC -->|stop_pulse| AC
+    BC -->|stop_pulse| CT
+    BC -->|stop/up pulses| SW
 
     TC -->|hh, mm, ss| AC
     AR -->|alarm_hh, alarm_mm, alarm_en| AC
@@ -103,9 +111,12 @@ graph TD
     MUX -->|d3,d2,d1,d0| DD
     TC -->|hh, mm| MUX
     AR -->|alarm_hh, alarm_mm| MUX
+    CT -->|timer_mm, timer_ss| MUX
+    SW -->|stopwatch_mm, stopwatch_ss| MUX
 
     DD -->|seg, an, dp| DISP["4-digit 7-seg Display"]
     AC --> AOUT["alarm_out"]
+    CT -->|timer_done| AOUT
     AR --> ALED["alarm_enabled_led"]
 ```
 
@@ -123,8 +134,13 @@ stateDiagram-v2
     SET_TIME_MINUTE --> SET_ALARM_HOUR : btn_mode
     SET_ALARM_HOUR --> SET_ALARM_MINUTE : btn_next
     SET_ALARM_MINUTE --> SET_ALARM_HOUR : btn_next
-    SET_ALARM_HOUR --> NORMAL_MODE : btn_mode
-    SET_ALARM_MINUTE --> NORMAL_MODE : btn_mode
+    SET_ALARM_HOUR --> SET_TIMER_MINUTE : btn_mode
+    SET_ALARM_MINUTE --> SET_TIMER_MINUTE : btn_mode
+    SET_TIMER_MINUTE --> SET_TIMER_SECOND : btn_next
+    SET_TIMER_SECOND --> SET_TIMER_MINUTE : btn_next
+    SET_TIMER_MINUTE --> STOPWATCH_MODE : btn_mode
+    SET_TIMER_SECOND --> STOPWATCH_MODE : btn_mode
+    STOPWATCH_MODE --> NORMAL_MODE : btn_mode
 ```
 
 | Trạng thái        | Mã  | Mô tả                                               |
@@ -134,6 +150,25 @@ stateDiagram-v2
 | `SET_TIME_MINUTE` | 2   | `btn_up` tăng phút hiện tại; `btn_next` chọn giờ    |
 | `SET_ALARM_HOUR`  | 3   | `btn_up` tăng giờ báo thức; `btn_next` chọn phút    |
 | `SET_ALARM_MINUTE`| 4   | `btn_up` tăng phút báo thức; `btn_next` chọn giờ    |
+| `SET_TIMER_MINUTE`| 5   | `btn_up` tăng phút timer; STOP để Start/Pause       |
+| `SET_TIMER_SECOND`| 6   | `btn_up` tăng giây timer; STOP để Start/Pause       |
+| `STOPWATCH_MODE`  | 7   | Hiển thị stopwatch; STOP Start/Pause; UP Reset khi Pause |
+
+### Cách dùng bộ đếm ngược
+
+1. Từ `NORMAL_MODE`, nhấn `MODE` ba lần để vào `SET_TIMER_MINUTE`.
+2. Nhấn `UP` để đặt phút; dùng `NEXT` chuyển sang giây rồi nhấn `UP` để đặt giây.
+3. Nhấn `STOP` để bắt đầu hoặc tạm dừng. Nhấn `MODE` để về màn hình đồng hồ;
+   timer vẫn tiếp tục chạy nền.
+4. Khi timer về `00:00`, `alarm_out` giữ mức cao. Nhấn `STOP` ở bất kỳ màn hình
+   nào để xác nhận và tắt cảnh báo.
+
+### Cách dùng stopwatch
+
+1. Từ `NORMAL_MODE`, nhấn `MODE` bốn lần để vào `STOPWATCH_MODE`.
+2. Nhấn `STOP` để Start hoặc Pause; stopwatch vẫn đếm nền khi chuyển màn hình.
+3. Khi đã Pause, nhấn `UP` để Reset về `00:00`. `UP` không reset lúc đang chạy.
+4. Nhấn `MODE` để quay về `NORMAL_MODE`.
 
 ---
 
@@ -145,12 +180,14 @@ stateDiagram-v2
 | `button_conditioner`    | `rtl/button_conditioner.v`    | 2-FF sync → debounce counter → rising-edge detector. Hỗ trợ `DEBOUNCE_MS=0` cho simulation.                         |
 | `time_counter`          | `rtl/time_counter.v`          | Đếm HH:MM:SS 24h tự động khi `count_en=1`. Hỗ trợ tăng thủ công `inc_hh`, `inc_mm`.                                 |
 | `alarm_register`        | `rtl/alarm_register.v`        | Lưu `alarm_hh`, `alarm_mm`, `alarm_en`. Toggle enable qua `btn_alarm_enable_pulse`.                                 |
-| `control_fsm`           | `rtl/control_fsm.v`           | FSM 5 trạng thái. `btn_mode` đổi nhóm chế độ, `btn_next` chọn giờ/phút và logic tổ hợp giải mã tín hiệu điều khiển. |
+| `control_fsm`           | `rtl/control_fsm.v`           | FSM 8 trạng thái. `btn_mode` đổi nhóm chế độ, `btn_next` chọn trường cần chỉnh.                                    |
+| `countdown_timer`       | `rtl/countdown_timer.v`       | Timer MM:SS; Start/Pause, chạy nền, giữ cờ hoàn tất cho đến khi nhấn STOP.                                        |
+| `stopwatch`             | `rtl/stopwatch.v`             | Stopwatch MM:SS; STOP Start/Pause, chạy nền, UP Reset chỉ khi đang Pause.                                         |
 | `alarm_controller`      | `rtl/alarm_controller.v`      | So sánh thời gian, quản lý `alarming`, timeout 60s, suppression sau STOP.                                           |
 | `seven_segment_decoder` | `rtl/seven_segment_decoder.v` | Tổ hợp thuần túy: BCD 0–9 → mã 7 đoạn active-low.                                                                   |
 | `display_driver`        | `rtl/display_driver.v`        | Quét 4 digit, gọi decoder, điều khiển `an[3:0]`; `dp` đổi trạng thái mỗi giây.                                      |
-| `digital_clock_top`     | `rtl/digital_clock_top.v`     | Top-level: kết nối tất cả module, mux hiển thị giờ/báo thức theo mode.                                              |
-| `tb_digital_clock_top`  | `sim/tb_digital_clock_top.v`  | Testbench tự kiểm tra 18 test case/47 điểm kiểm tra, dùng `CLK_FREQ_HZ=100`.                                        |
+| `digital_clock_top`     | `rtl/digital_clock_top.v`     | Top-level: kết nối tất cả module, mux hiển thị giờ/báo thức/timer/stopwatch theo mode.                              |
+| `tb_digital_clock_top`  | `sim/tb_digital_clock_top.v`  | Testbench tự kiểm tra 22 test case/87 điểm kiểm tra, dùng `CLK_FREQ_HZ=100`.                                        |
 
 ---
 
@@ -164,8 +201,8 @@ stateDiagram-v2
 | `reset_n`          | 1       | Input | Reset đồng bộ, tích cực thấp                                 |
 | `btn_mode`         | 1       | Input | Chuyển chế độ FSM (raw, chưa debounce)                       |
 | `btn_next`         | 1       | Input | Chuyển lựa chọn giữa trường giờ và phút trong chế độ cài đặt |
-| `btn_up`           | 1       | Input | Tăng giá trị đang chỉnh                                      |
-| `btn_stop`         | 1       | Input | Dừng báo thức đang kêu                                       |
+| `btn_up`           | 1       | Input | Tăng giá trị đang chỉnh; Reset stopwatch khi Pause           |
+| `btn_stop`         | 1       | Input | Dừng báo thức; Start/Pause/xác nhận timer hoặc stopwatch     |
 | `btn_alarm_enable` | 1       | Input | Toggle bật/tắt báo thức                                      |
 
 ### Đầu ra
@@ -175,7 +212,7 @@ stateDiagram-v2
 | `seg[6:0]`          | 7       | Output | Mã LED 7 đoạn active-low `{a,b,c,d,e,f,g}`                     |
 | `an[3:0]`           | 4       | Output | Chọn digit active-low (one-hot inverted)                       |
 | `dp`                | 1       | Output | Dấu chấm phân cách HH:MM, đổi trạng thái mỗi giây (active-low) |
-| `alarm_out`         | 1       | Output | High khi báo thức đang kêu                                     |
+| `alarm_out`         | 1       | Output | High khi báo thức đang kêu hoặc timer đã hoàn tất              |
 | `alarm_enabled_led` | 1       | Output | High khi báo thức được bật                                     |
 ### Parameters
 
@@ -208,6 +245,8 @@ iverilog -g2001 -Wall \
   rtl/time_counter.v \
   rtl/alarm_register.v \
   rtl/control_fsm.v \
+  rtl/countdown_timer.v \
+  rtl/stopwatch.v \
   rtl/alarm_controller.v \
   rtl/seven_segment_decoder.v \
   rtl/display_driver.v \
@@ -230,7 +269,7 @@ Kết quả mong đợi trên terminal:
   CLK_FREQ_HZ=100  DEBOUNCE_MS=0
 ============================================================
 ============================================================
-  Test Summary: 47 PASSED  0 FAILED
+  Test Summary: 87 PASSED  0 FAILED
 ============================================================
   >>> ALL TESTS PASSED <<<
 ```
@@ -265,6 +304,8 @@ vlog -work work +incdir+. \
   rtl/time_counter.v \
   rtl/alarm_register.v \
   rtl/control_fsm.v \
+  rtl/countdown_timer.v \
+  rtl/stopwatch.v \
   rtl/alarm_controller.v \
   rtl/seven_segment_decoder.v \
   rtl/display_driver.v \
@@ -288,6 +329,9 @@ add wave /tb_digital_clock_top/tb_state
 add wave /tb_digital_clock_top/btn_mode
 add wave /tb_digital_clock_top/btn_next
 add wave /tb_digital_clock_top/btn_up
+add wave /tb_digital_clock_top/tb_stopwatch_mm
+add wave /tb_digital_clock_top/tb_stopwatch_ss
+add wave /tb_digital_clock_top/tb_stopwatch_running
 add wave -divider "Display"
 add wave /tb_digital_clock_top/seg
 add wave /tb_digital_clock_top/an
@@ -310,8 +354,10 @@ run -all
 | Báo thức  | `tb_alarm_hh`                                                    | Giờ báo thức         | Unsigned decimal |
 | Báo thức  | `tb_alarm_mm`                                                    | Phút báo thức        | Unsigned decimal |
 | Báo thức  | `tb_alarm_en`                                                    | Cờ bật/tắt           | Digital          |
-| Báo thức  | `alarm_out`                                                      | Báo thức đang kêu    | Digital          |
-| FSM       | `tb_state`                                                       | Trạng thái FSM (0–4) | Unsigned decimal |
+| Báo thức  | `alarm_out`                                                      | Alarm/timer cảnh báo | Digital          |
+| Timer     | `tb_timer_mm`, `tb_timer_ss`, `tb_timer_running`, `tb_timer_done` | Trạng thái timer | Unsigned/Digital |
+| Stopwatch | `tb_stopwatch_mm`, `tb_stopwatch_ss`, `tb_stopwatch_running`      | Trạng thái stopwatch | Unsigned/Digital |
+| FSM       | `tb_state`                                                       | Trạng thái FSM (0–7) | Unsigned decimal |
 | Buttons   | `btn_mode`, `btn_next`, `btn_up`, `btn_stop`, `btn_alarm_enable` | Nút nhấn raw         | Digital          |
 | Hiển thị  | `seg[6:0]`                                                       | Mã 7 đoạn            | Hex              |
 | Hiển thị  | `an[3:0]`                                                        | Chọn digit           | Binary           |
@@ -339,10 +385,10 @@ Yosys generic synthesis/check đã đạt cho cả `digital_clock_top` và
 
 | Chỉ tiêu | Kết quả |
 |:--|--:|
-| Mapped logic cells | 1111 |
-| Mapped standard-cell area | 11557.3344 µm² |
-| Flip-flops / combinational cells | 218 / 893 |
-| Buffers / inverters | 157 / 37 |
+| Mapped logic cells | 1368 |
+| Mapped standard-cell area | 14093.5168 µm² |
+| Flip-flops / combinational cells | 248 / 1120 |
+| Buffers / inverters | 176 / 38 |
 | Clock | 50 MHz, period 20 ns |
 
 Bảng PPA, timing và sign-off đầy đủ nằm trong
@@ -372,8 +418,12 @@ Bảng PPA, timing và sign-off đầy đủ nằm trong
 | TC16 | Tự tắt sau 60 giây      | Cho báo thức kêu đủ 60 xung `tick_1hz`  | Còn kêu ở giây 59, tắt tại giây 60                                  | ✅ PASS         |
 | TC17 | Hiển thị `12:34`        | Quét lần lượt bốn anode và chờ 1 giây   | `seg/an` đúng cho 1, 2, 3, 4; `dp` đổi trạng thái                   | ✅ PASS         |
 | TC18 | Chống dội nút           | Glitch 2 chu kỳ, sau đó nhấn ổn định    | Glitch bị bỏ qua, lần nhấn hợp lệ tạo đúng 1 pulse                  | ✅ PASS         |
+| TC19 | Cài timer               | TIMER + đặt `01:02`                     | Thanh ghi phút/giây và trạng thái chọn trường đúng                  | ✅ PASS         |
+| TC20 | Start/Pause timer       | STOP, đợi 1 giây, STOP                  | Timer giảm đúng một giây rồi giữ nguyên khi pause                   | ✅ PASS         |
+| TC21 | Timer chạy nền          | Resume, về NORMAL, đợi về `00:00`       | `timer_done=1`, `alarm_out=1`; STOP xác nhận và tắt                 | ✅ PASS         |
+| TC22 | Stopwatch               | STOP Start/Pause; chuyển màn hình; UP khi Pause | Đếm MM:SS và chạy nền đúng; Pause giữ giá trị; Reset về `00:00` | ✅ PASS         |
 
-**Tổng: 18 test case, 47/47 điểm kiểm tra PASSED**
+**Tổng: 22 test case, 87/87 điểm kiểm tra PASSED**
 
 ---
 
@@ -418,7 +468,7 @@ Chương 5: Triển khai RTL
 Chương 6: Mô phỏng và Kiểm chứng
   6.1 Môi trường mô phỏng (Icarus Verilog)
   6.2 Phương pháp testbench tự kiểm tra
-  6.3 Kết quả từng test case (TC1–TC18)
+  6.3 Kết quả từng test case (TC1–TC22)
   6.4 Phân tích waveform
   6.5 Đánh giá kết quả mô phỏng
 
@@ -458,7 +508,7 @@ Slide 3 — System Architecture
   - Data flow: buttons → FSM → counters → display
 
 Slide 4 — FSM Design
-  - State diagram (5 states)
+  - State diagram (8 states)
   - State transition table
   - State/output table and button priority
 
@@ -478,7 +528,7 @@ Slide 7 — Simulation Setup
   - force/release for fast time injection
 
 Slide 8 — Simulation Results
-  - TC summary table (18 TCs, 47 check points)
+  - TC summary table (22 TCs, 87 check points)
   - Waveform screenshot: alarm trigger
   - Waveform screenshot: STOP suppression
 
@@ -490,11 +540,11 @@ Slide 9 — OpenLane Physical Design
 Slide 10 — Timing and Sign-off
   - Setup/hold timing results
   - TritonRoute/Magic DRC, LVS and antenna results
-  - Explicitly disclose KLayout DRC and max-slew limitations
+  - KLayout FEOL/BEOL/off-grid DRC and multi-corner slew results
 
 Slide 11 — Conclusion & Future Work
   - All requirements met
-  - 47/47 simulation check points passed
+  - 87/87 simulation check points passed
   - Core-level OpenLane flow completed and GDSII generated
   - FPGA and board validation are outside the project scope
 ```
@@ -510,23 +560,23 @@ Luồng ASIC dùng OpenLane 1.0.2, PDK SKY130A và thư viện
 chỉnh vì không có pad ring/IO/ESD/package.
 
 ```bash
-cd /home/minhtri/Digital_Clock_2.0/Digital-Clock
+cd /home/minhtri/Digital_Clock_2.0/test/Digital-Clock
 make check
 ./openlane/scripts/run_flow.sh RUN_$(date +%Y.%m.%d_%H.%M.%S)
 ./openlane/scripts/collect_metrics.sh RUN_YYYY.MM.DD_HH.MM.SS
 ```
 
-Run sign-off dùng trong báo cáo là `RUN_2026.09.24_asic_05`: setup/hold không
-có violation, TritonRoute và Magic DRC bằng 0, LVS clean, antenna bằng 0 và đã
-xuất GDSII. KLayout DRC bị skip do PDK cài đặt không có tech script; xem giới
-hạn và số liệu chi tiết tại [doc/04_openlane_physical_design.md](doc/04_openlane_physical_design.md)
+Run sign-off dùng trong báo cáo là `RUN_2026.10.01_stopwatch_07_final`: setup/hold
+và slew/fanout/capacitance đều sạch ở mọi corner; TritonRoute, Magic và KLayout
+FEOL/BEOL/off-grid DRC bằng 0; LVS clean, antenna bằng 0 và đã xuất GDSII. Xem
+số liệu chi tiết tại [doc/04_openlane_physical_design.md](doc/04_openlane_physical_design.md)
 và [openlane/README.md](openlane/README.md). Trạng thái mới nhất được ghi tại
 [openlane/PROGRESS.md](openlane/PROGRESS.md).
 
 GDSII:
 
 ```text
-openlane/runs/RUN_2026.09.24_asic_05/results/final/gds/digital_clock_asic_top.gds
+openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds
 ```
 
 ---

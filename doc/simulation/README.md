@@ -12,6 +12,8 @@ Save waveform screenshots in this directory using the following names:
 | `06_alarm_stop.png`      | `btn_stop_pulse`, suppression, `alarm_out`   | STOP behaviour           |
 | `07_alarm_timeout.png`   | `tick_1hz`, alarm timer, `alarm_out`         | 60-second timeout        |
 | `08_display_scan.png`    | `an`, `seg`, `dp`, display digits            | Four-digit scan          |
+| `09_countdown_timer.png` | timer MM:SS, running/done, `alarm_out`        | Start, pause and finish  |
+| `10_stopwatch.png`       | stopwatch MM:SS, state, STOP/UP pulses        | Start, pause and reset   |
 
 Generate the waveform with:
 
@@ -25,7 +27,7 @@ context before and after the event. Do not crop away the time scale.
 
 ## Evidence hiện có
 
-Tám ảnh trong checklist đã được xuất trực tiếp từ
+Mười ảnh trong checklist đã được xuất trực tiếp từ
 `sim/tb_digital_clock_top.vcd`:
 
 ```text
@@ -37,6 +39,8 @@ Tám ảnh trong checklist đã được xuất trực tiếp từ
 06_alarm_stop.png
 07_alarm_timeout.png
 08_display_scan.png
+09_countdown_timer.png
+10_stopwatch.png
 ```
 
 Các ảnh giữ timestamp của VCD và ghi rõ hệ số tăng tốc testbench:
@@ -45,6 +49,6 @@ Các ảnh giữ timestamp của VCD và ghi rõ hệ số tăng tốc testbench
 Tái tạo ảnh mà không chạy lại simulation:
 
 ```bash
-cd /home/minhtri/Digital_Clock_2.0/Digital-Clock
+cd /home/minhtri/Digital_Clock_2.0/test/Digital-Clock
 python3 doc/simulation/render_waveforms.py
 ```

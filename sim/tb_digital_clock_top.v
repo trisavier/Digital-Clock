@@ -31,6 +31,10 @@
 //     TC16 : Alarm automatically stops after 60 seconds
 //     TC17 : Four-digit display outputs the correct HH:MM codes
 //     TC18 : Debounce rejects a short glitch and accepts a stable press
+//     TC19 : Set a countdown value in MM:SS
+//     TC20 : Start and pause the countdown
+//     TC21 : Countdown runs in background and signals completion
+//     TC22 : Stopwatch Start/Pause, background count, display and paused Reset
 // =============================================================================
 
 `timescale 1ns/1ps
@@ -62,6 +66,8 @@ module tb_digital_clock_top;
     wire       alarm_out;
     wire       alarm_enabled_led;
     reg        dp_before;
+    reg [5:0]  stopwatch_hold_mm;
+    reg [5:0]  stopwatch_hold_ss;
 
     // =========================================================================
     // DUT instantiation
@@ -117,6 +123,13 @@ module tb_digital_clock_top;
     wire [4:0] tb_alarm_hh = dut.u_alarm_reg.alarm_hh;
     wire [5:0] tb_alarm_mm = dut.u_alarm_reg.alarm_mm;
     wire       tb_alarm_en = dut.u_alarm_reg.alarm_en;
+    wire [5:0] tb_timer_mm = dut.u_timer.timer_mm;
+    wire [5:0] tb_timer_ss = dut.u_timer.timer_ss;
+    wire       tb_timer_running = dut.u_timer.timer_running;
+    wire       tb_timer_done = dut.u_timer.timer_done;
+    wire [5:0] tb_stopwatch_mm = dut.u_stopwatch.stopwatch_mm;
+    wire [5:0] tb_stopwatch_ss = dut.u_stopwatch.stopwatch_ss;
+    wire       tb_stopwatch_running = dut.u_stopwatch.stopwatch_running;
     wire [2:0] tb_state    = dut.u_fsm.state;
 
     // =========================================================================
@@ -268,6 +281,9 @@ module tb_digital_clock_top;
                 3'd2: begin press_mode; press_next; end
                 3'd3: begin press_mode; press_mode; end
                 3'd4: begin press_mode; press_mode; press_next; end
+                3'd5: begin press_mode; press_mode; press_mode; end
+                3'd6: begin press_mode; press_mode; press_mode; press_next; end
+                3'd7: begin press_mode; press_mode; press_mode; press_mode; end
                 default: begin end
             endcase
         end
@@ -405,6 +421,8 @@ module tb_digital_clock_top;
         check(tb_state, 3'd4, "TC9 state=SET_ALARM_MINUTE");
         repeat(10) press_up;
         check(tb_alarm_mm, 6'd10, "TC9 alarm_mm=10");
+        press_mode;             // → SET_TIMER_MINUTE (state 5)
+        press_mode;             // → STOPWATCH_MODE (state 7)
         press_mode;             // → NORMAL (state 0)
         check(tb_state, 3'd0, "TC9 state=NORMAL");
 
@@ -432,6 +450,8 @@ module tb_digital_clock_top;
         press_up; press_up;    // alarm_hh = 8
         press_next;            // SET_ALARM_MINUTE
         repeat(10) press_up;   // alarm_mm = 10
+        press_mode;            // SET_TIMER_MINUTE
+        press_mode;            // STOPWATCH_MODE
         press_mode;            // NORMAL
         // alarm_en stays 0
         force_time(8, 10, 0);
@@ -449,6 +469,8 @@ module tb_digital_clock_top;
         press_up; press_up;    // alarm_hh = 8
         press_next;            // SET_ALARM_MINUTE
         repeat(10) press_up;   // alarm_mm = 10
+        press_mode;            // SET_TIMER_MINUTE
+        press_mode;            // STOPWATCH_MODE
         press_mode;            // NORMAL
         // Enable alarm
         press_alarm_en;
@@ -547,18 +569,120 @@ module tb_digital_clock_top;
         repeat(8) @(posedge clk);
         check(db_pulse_count, 1, "TC18 stable press one pulse");
 
+        // ---------------------------------------------------------------------
+        // TC19: Configure the countdown timer to 01:02.
+        // MODE x3 enters SET_TIMER_MINUTE; NEXT selects seconds.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC19: Set countdown timer to 01:02 ---");
+        do_reset;
+        nav_to_state(3'd5);
+        check(tb_state, 3'd5, "TC19 state=SET_TIMER_MINUTE");
+        press_up;
+        check(tb_timer_mm, 6'd1, "TC19 timer minutes=1");
+        press_next;
+        check(tb_state, 3'd6, "TC19 state=SET_TIMER_SECOND");
+        press_up; press_up;
+        check(tb_timer_ss, 6'd2, "TC19 timer seconds=2");
+        wait_for_an(4'b0111);
+        check({an, seg}, {4'b0111, 7'b000_0001}, "TC19 timer tens minute=0");
+        wait_for_an(4'b1011);
+        check({an, seg}, {4'b1011, 7'b100_1111}, "TC19 timer minute=1");
+        wait_for_an(4'b1101);
+        check({an, seg}, {4'b1101, 7'b000_0001}, "TC19 timer tens second=0");
+        wait_for_an(4'b1110);
+        check({an, seg}, {4'b1110, 7'b001_0010}, "TC19 timer second=2");
+
+        // ---------------------------------------------------------------------
+        // TC20: Start, count one second, pause, and verify that the value holds.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC20: Start and pause countdown ---");
+        press_stop;
+        check(tb_timer_running, 1'b1, "TC20 timer running");
+        wait_seconds(1);
+        repeat(2) @(posedge clk);
+        check(tb_timer_mm, 6'd1, "TC20 minutes remain=1");
+        check(tb_timer_ss, 6'd1, "TC20 seconds remain=1");
+        press_stop;
+        check(tb_timer_running, 1'b0, "TC20 timer paused");
+        wait_seconds(2);
+        check(tb_timer_ss, 6'd1, "TC20 paused value holds");
+
+        // ---------------------------------------------------------------------
+        // TC21: Resume, leave the timer screen, and finish in the background.
+        // Completion asserts alarm_out until STOP acknowledges it.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC21: Background countdown completion ---");
+        press_stop;
+        press_mode;             // timer mode -> STOPWATCH_MODE
+        press_mode;             // STOPWATCH_MODE -> NORMAL
+        check(tb_state, 3'd0, "TC21 returned to NORMAL");
+        wait_seconds(61);
+        repeat(2) @(posedge clk);
+        check(tb_timer_mm, 6'd0, "TC21 timer minutes=0");
+        check(tb_timer_ss, 6'd0, "TC21 timer seconds=0");
+        check(tb_timer_done, 1'b1, "TC21 timer done");
+        check(alarm_out, 1'b1, "TC21 completion alarm on");
+        press_stop;
+        check(tb_timer_done, 1'b0, "TC21 completion acknowledged");
+        check(alarm_out, 1'b0, "TC21 completion alarm off");
+
+        // ---------------------------------------------------------------------
+        // TC22: Stopwatch MM:SS. STOP starts/pauses; UP resets while paused.
+        // It continues in the background and the wall clock keeps counting
+        // while the stopwatch screen is displayed.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC22: Stopwatch Start/Pause and Reset ---");
+        do_reset;
+        nav_to_state(3'd7);
+        check(tb_state, 3'd7, "TC22 state=STOPWATCH_MODE");
+        check(tb_stopwatch_mm, 6'd0, "TC22 initial minutes=0");
+        check(tb_stopwatch_ss, 6'd0, "TC22 initial seconds=0");
+        check(tb_stopwatch_running, 1'b0, "TC22 initially paused");
+        press_stop;
+        check(tb_stopwatch_running, 1'b1, "TC22 stopwatch running");
+        wait_seconds(2);
+        repeat(2) @(posedge clk);
+        check(tb_stopwatch_mm, 6'd0, "TC22 minutes remain=0");
+        check(tb_stopwatch_ss, 6'd2, "TC22 seconds after 2s=2");
+        check(tb_ss, 6'd2, "TC22 wall clock also counts");
+        press_mode;
+        check(tb_state, 3'd0, "TC22 returned to NORMAL");
+        wait_seconds(1);
+        check(tb_stopwatch_ss, 6'd3, "TC22 background count=3");
+        nav_to_state(3'd7);
+        check(tb_state, 3'd7, "TC22 stopwatch screen again");
+        press_stop;
+        check(tb_stopwatch_running, 1'b0, "TC22 stopwatch paused");
+        stopwatch_hold_mm = tb_stopwatch_mm;
+        stopwatch_hold_ss = tb_stopwatch_ss;
+        wait_seconds(2);
+        check(tb_stopwatch_mm, stopwatch_hold_mm, "TC22 paused minutes hold");
+        check(tb_stopwatch_ss, stopwatch_hold_ss, "TC22 paused seconds hold");
+        press_up;
+        check(tb_stopwatch_mm, 6'd0, "TC22 reset minutes=0");
+        check(tb_stopwatch_ss, 6'd0, "TC22 reset seconds=0");
+        wait_for_an(4'b0111);
+        check({an, seg}, {4'b0111, 7'b000_0001}, "TC22 stopwatch tens minute=0");
+        wait_for_an(4'b1011);
+        check({an, seg}, {4'b1011, 7'b000_0001}, "TC22 stopwatch minute=0");
+        wait_for_an(4'b1101);
+        check({an, seg}, {4'b1101, 7'b000_0001}, "TC22 stopwatch tens second=0");
+        wait_for_an(4'b1110);
+        check({an, seg}, {4'b1110, 7'b000_0001}, "TC22 stopwatch second=0");
+
         // =====================================================================
         // Final summary
         // =====================================================================
         $display("\n============================================================");
         $display("  Test Summary: %0d PASSED  %0d FAILED", pass_count, fail_count);
         $display("============================================================");
-        if (fail_count == 0)
+        if (fail_count == 0) begin
             $display("  >>> ALL TESTS PASSED <<<");
-        else
+            $finish;
+        end else begin
             $display("  >>> SOME TESTS FAILED — see details above <<<");
-
-        $finish;
+            $fatal(1, "Self-checking testbench failed with %0d error(s)", fail_count);
+        end
     end
 
     // =========================================================================
@@ -566,8 +690,7 @@ module tb_digital_clock_top;
     // =========================================================================
     initial begin
         #(CLK_PERIOD * CLK_FREQ_HZ * 3600);
-        $display("[TIMEOUT] Simulation exceeded maximum allowed time!");
-        $finish;
+        $fatal(1, "Simulation exceeded maximum allowed time");
     end
 
 endmodule

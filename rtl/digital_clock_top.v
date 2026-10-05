@@ -15,12 +15,16 @@
 //       ├── control_fsm           (operating mode FSM)
 //       ├── time_counter          (HH:MM:SS)
 //       ├── alarm_register        (alarm HH:MM + enable)
+//       ├── countdown_timer       (configurable MM:SS timer)
+//       ├── stopwatch             (MM:SS count-up timer)
 //       ├── alarm_controller      (alarm trigger and suppression)
 //       └── display_driver        (4-digit 7-seg mux + seven_segment_decoder)
 //
 //   Display mux:
 //     In NORMAL_MODE and SET_TIME modes: show current time (hh:mm)
 //     In SET_ALARM modes: show alarm time (alarm_hh:alarm_mm)
+//     In SET_TIMER modes: show countdown timer (timer_mm:timer_ss)
+//     In STOPWATCH_MODE: show stopwatch (stopwatch_mm:stopwatch_ss)
 //
 // Parameters:
 //   CLK_FREQ_HZ  : System clock frequency in Hz (default 50 MHz)
@@ -85,6 +89,8 @@ module digital_clock_top #(
     wire        inc_time_mm;
     wire        inc_alarm_hh;
     wire        inc_alarm_mm;
+    wire        inc_timer_mm;
+    wire        inc_timer_ss;
     wire [2:0]  mode;
 
     // Current time
@@ -96,6 +102,36 @@ module digital_clock_top #(
     wire [4:0]  alarm_hh;
     wire [5:0]  alarm_mm;
     wire        alarm_en;
+
+    // Countdown timer
+    wire [5:0]  timer_mm;
+    wire [5:0]  timer_ss;
+    wire        timer_running;
+    wire        timer_done;
+    wire        alarm_ringing;
+
+    // Stopwatch
+    wire [5:0]  stopwatch_mm;
+    wire [5:0]  stopwatch_ss;
+    wire        stopwatch_running;
+
+    localparam SET_ALARM_HOUR   = 3'd3;
+    localparam SET_ALARM_MINUTE = 3'd4;
+    localparam SET_TIMER_MINUTE = 3'd5;
+    localparam SET_TIMER_SECOND = 3'd6;
+    localparam STOPWATCH_MODE   = 3'd7;
+
+    wire show_alarm = (mode == SET_ALARM_HOUR) || (mode == SET_ALARM_MINUTE);
+    wire show_timer = (mode == SET_TIMER_MINUTE) || (mode == SET_TIMER_SECOND);
+    wire show_stopwatch = (mode == STOPWATCH_MODE);
+    wire timer_button_pulse = btn_stop_pulse &&
+                              (timer_done || (!alarm_ringing &&
+                              (show_timer || (timer_running &&
+                              !show_stopwatch))));
+    wire stopwatch_button_pulse = btn_stop_pulse && show_stopwatch &&
+                                  !alarm_ringing && !timer_done;
+    wire stopwatch_reset_pulse = btn_up_pulse && show_stopwatch &&
+                                 !stopwatch_running;
 
     // Display data (BCD digits)
     wire [3:0]  d3, d2, d1, d0;
@@ -180,7 +216,43 @@ module digital_clock_top #(
         .inc_time_mm    (inc_time_mm),
         .inc_alarm_hh   (inc_alarm_hh),
         .inc_alarm_mm   (inc_alarm_mm),
+        .inc_timer_mm   (inc_timer_mm),
+        .inc_timer_ss   (inc_timer_ss),
         .mode           (mode)
+    );
+
+    // =========================================================================
+    // Countdown timer
+    // STOP is reused as Start/Pause while a timer-setting mode is displayed.
+    // The timer keeps running after the user leaves the timer screen.
+    // =========================================================================
+    countdown_timer u_timer (
+        .clk               (clk),
+        .reset_n           (reset_n),
+        .tick_1hz          (tick_1hz),
+        .inc_mm            (inc_timer_mm),
+        .inc_ss            (inc_timer_ss),
+        .start_pause_pulse (timer_button_pulse),
+        .timer_mm          (timer_mm),
+        .timer_ss          (timer_ss),
+        .timer_running     (timer_running),
+        .timer_done        (timer_done)
+    );
+
+    // =========================================================================
+    // Stopwatch
+    // STOP toggles Start/Pause only on the stopwatch screen. UP resets MM:SS
+    // only while paused. Counting continues after leaving the screen.
+    // =========================================================================
+    stopwatch u_stopwatch (
+        .clk                 (clk),
+        .reset_n             (reset_n),
+        .tick_1hz            (tick_1hz),
+        .start_pause_pulse   (stopwatch_button_pulse),
+        .reset_pulse         (stopwatch_reset_pulse),
+        .stopwatch_mm        (stopwatch_mm),
+        .stopwatch_ss        (stopwatch_ss),
+        .stopwatch_running   (stopwatch_running)
     );
 
     // =========================================================================
@@ -226,30 +298,32 @@ module digital_clock_top #(
         .alarm_mm       (alarm_mm),
         .alarm_en       (alarm_en),
         .btn_stop_pulse (btn_stop_pulse),
-        .alarm_out      (alarm_out),
+        .alarm_out      (alarm_ringing),
         .alarm_enabled_led (alarm_enabled_led)
     );
 
+    // Both the clock alarm and a completed countdown use the audible output.
+    assign alarm_out = alarm_ringing || timer_done;
+
     // =========================================================================
     // Display data multiplexer
-    // In SET_ALARM modes, display alarm time; otherwise display current time
+    // Show clock/alarm HH:MM or countdown/stopwatch MM:SS for the active mode.
     // =========================================================================
-    localparam SET_ALARM_HOUR   = 3'd3;
-    localparam SET_ALARM_MINUTE = 3'd4;
-
-    wire show_alarm = (mode == SET_ALARM_HOUR) || (mode == SET_ALARM_MINUTE);
-
-    wire [4:0] disp_hh = show_alarm ? alarm_hh : hh;
+    wire [5:0] disp_hh = show_alarm ? {1'b0, alarm_hh} : {1'b0, hh};
     wire [5:0] disp_mm = show_alarm ? alarm_mm : mm;
 
     // The quotient and remainder are guaranteed to be in 0..9 because the
     // source counters are bounded to 23 hours and 59 minutes. The four-bit
     // truncation is therefore intentional and lossless.
     /* verilator lint_off WIDTHTRUNC */
-    assign d3 = disp_hh / 5'd10;
-    assign d2 = disp_hh % 5'd10;
-    assign d1 = disp_mm / 6'd10;
-    assign d0 = disp_mm % 6'd10;
+    assign d3 = show_stopwatch ? (stopwatch_mm / 6'd10) :
+                show_timer     ? (timer_mm / 6'd10) : (disp_hh / 6'd10);
+    assign d2 = show_stopwatch ? (stopwatch_mm % 6'd10) :
+                show_timer     ? (timer_mm % 6'd10) : (disp_hh % 6'd10);
+    assign d1 = show_stopwatch ? (stopwatch_ss / 6'd10) :
+                show_timer     ? (timer_ss / 6'd10) : (disp_mm / 6'd10);
+    assign d0 = show_stopwatch ? (stopwatch_ss % 6'd10) :
+                show_timer     ? (timer_ss % 6'd10) : (disp_mm % 6'd10);
     /* verilator lint_on WIDTHTRUNC */
 
     // =========================================================================

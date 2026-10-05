@@ -1,12 +1,15 @@
-# Final regression
+# Final regression with countdown timer and stopwatch
 
-- Date: 2026-09-24 (Asia/Bangkok)
+- Date: 2026-10-01 (Asia/Bangkok)
 - Command: `make check`
 - Exit status: `0`
-- Icarus Verilog: 18 test cases, 47 PASS, 0 FAIL
+- Icarus Verilog: 22 test cases, 87 PASS, 0 FAIL
 - Verilator 5.044: both `digital_clock_top` and `digital_clock_asic_top` linted without errors or warnings
 - Yosys 0.33: both tops synthesized; `check` reported 0 problems
 - No latch was inferred for combinational RTL; no multiple driver or combinational loop was reported
+- The self-checking testbench returns exit status 1 through `$fatal` when a
+  check fails or the watchdog expires
 
-The pre-existing VCD timestamp change was restored after the regression run so
-the test did not overwrite the user's working-tree change.
+The generated VCD includes the countdown set/start/pause/background/done
+scenarios from TC19–TC21 and the stopwatch Start/Pause/background/Reset
+scenario from TC22.

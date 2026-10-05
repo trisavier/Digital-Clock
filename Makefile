@@ -12,6 +12,8 @@ RTL_SOURCES := \
 	rtl/time_counter.v \
 	rtl/alarm_register.v \
 	rtl/control_fsm.v \
+	rtl/countdown_timer.v \
+	rtl/stopwatch.v \
 	rtl/alarm_controller.v \
 	rtl/seven_segment_decoder.v \
 	rtl/display_driver.v \

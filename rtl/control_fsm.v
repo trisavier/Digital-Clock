@@ -14,10 +14,13 @@
 //     SET_TIME_MINUTE  (2): btn_up increments current minutes
 //     SET_ALARM_HOUR   (3): btn_up increments alarm hours
 //     SET_ALARM_MINUTE (4): btn_up increments alarm minutes
+//     SET_TIMER_MINUTE (5): btn_up increments countdown minutes
+//     SET_TIMER_SECOND (6): btn_up increments countdown seconds
+//     STOPWATCH_MODE   (7): display MM:SS stopwatch
 //
 //   Transitions:
 //     - btn_mode_pulse changes the operating group:
-//       NORMAL → SET_TIME → SET_ALARM → NORMAL
+//       NORMAL → SET_TIME → SET_ALARM → SET_TIMER → STOPWATCH → NORMAL
 //     - btn_next_pulse selects HOUR or MINUTE inside a setting group.
 //
 // Inputs:
@@ -47,6 +50,8 @@ module control_fsm (
     output reg        inc_time_mm,
     output reg        inc_alarm_hh,
     output reg        inc_alarm_mm,
+    output reg        inc_timer_mm,
+    output reg        inc_timer_ss,
     output reg  [2:0] mode
 );
 
@@ -58,6 +63,9 @@ module control_fsm (
     localparam SET_TIME_MINUTE  = 3'd2;
     localparam SET_ALARM_HOUR   = 3'd3;
     localparam SET_ALARM_MINUTE = 3'd4;
+    localparam SET_TIMER_MINUTE = 3'd5;
+    localparam SET_TIMER_SECOND = 3'd6;
+    localparam STOPWATCH_MODE   = 3'd7;
 
     // -------------------------------------------------------------------------
     // State register
@@ -72,8 +80,11 @@ module control_fsm (
                 NORMAL_MODE     : state <= SET_TIME_HOUR;
                 SET_TIME_HOUR   : state <= SET_ALARM_HOUR;
                 SET_TIME_MINUTE : state <= SET_ALARM_HOUR;
-                SET_ALARM_HOUR  : state <= NORMAL_MODE;
-                SET_ALARM_MINUTE: state <= NORMAL_MODE;
+                SET_ALARM_HOUR  : state <= SET_TIMER_MINUTE;
+                SET_ALARM_MINUTE: state <= SET_TIMER_MINUTE;
+                SET_TIMER_MINUTE: state <= STOPWATCH_MODE;
+                SET_TIMER_SECOND: state <= STOPWATCH_MODE;
+                STOPWATCH_MODE  : state <= NORMAL_MODE;
                 default         : state <= NORMAL_MODE;
             endcase
         end else if (btn_next_pulse) begin
@@ -82,6 +93,8 @@ module control_fsm (
                 SET_TIME_MINUTE  : state <= SET_TIME_HOUR;
                 SET_ALARM_HOUR   : state <= SET_ALARM_MINUTE;
                 SET_ALARM_MINUTE : state <= SET_ALARM_HOUR;
+                SET_TIMER_MINUTE : state <= SET_TIMER_SECOND;
+                SET_TIMER_SECOND : state <= SET_TIMER_MINUTE;
                 default          : state <= state;
             endcase
         end
@@ -98,6 +111,8 @@ module control_fsm (
         inc_time_mm  = 1'b0;
         inc_alarm_hh = 1'b0;
         inc_alarm_mm = 1'b0;
+        inc_timer_mm = 1'b0;
+        inc_timer_ss = 1'b0;
         mode         = state;
 
         case (state)
@@ -119,6 +134,19 @@ module control_fsm (
 
             SET_ALARM_MINUTE: begin
                 inc_alarm_mm = btn_up_pulse;
+            end
+
+            SET_TIMER_MINUTE: begin
+                inc_timer_mm = btn_up_pulse;
+            end
+
+            SET_TIMER_SECOND: begin
+                inc_timer_ss = btn_up_pulse;
+            end
+
+            STOPWATCH_MODE: begin
+                // The wall clock keeps counting while the stopwatch is shown.
+                count_en = 1'b1;
             end
 
             default: begin
