@@ -12,8 +12,8 @@ Save waveform screenshots in this directory using the following names:
 | `06_alarm_stop.png`      | `btn_stop_pulse`, suppression, `alarm_out`   | STOP behaviour           |
 | `07_alarm_timeout.png`   | `tick_1hz`, alarm timer, `alarm_out`         | 60-second timeout        |
 | `08_display_scan.png`    | `an`, `seg`, `dp`, display digits            | Four-digit scan          |
-| `09_countdown_timer.png` | timer MM:SS, running/done, `alarm_out`        | Start, pause and finish  |
-| `10_stopwatch.png`       | stopwatch MM:SS, state, STOP/UP pulses        | Start, pause and reset   |
+| `09_countdown_timer.png` | timer MM:SS, running/done, `alarm_out`       | Start, pause and finish  |
+| `10_stopwatch.png`       | stopwatch MM:SS, state, STOP/UP pulses       | Start, pause and reset   |
 
 Generate the waveform with:
 

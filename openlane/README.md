@@ -98,26 +98,26 @@ klayout openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digita
 
 ## Các lần tinh chỉnh và lỗi đã gặp
 
-| Run | Thay đổi chính                                           | Kết quả                                                                  |
-|-----|----------------------------------------------------------|--------------------------------------------------------------------------|
-| 01  | Baseline, global antenna repair                          | Flow complete, DRC/LVS sạch nhưng 2 antenna violations                   |
-| 02  | Heuristic diode, threshold 130 µm                        | 62 diode, còn 1 antenna và 6 max-fanout violations                       |
-| 03  | Threshold 120 µm                                         | 106 diode, còn 1 antenna và 10 max-fanout violations                     |
-| 04  | Route tối thiểu `met2` cho cả global/detailed            | Detailed route dừng vì guide pin-access met1 ngoài range                 |
-| 05  | `RT_MIN_LAYER=met2`, `DRT_MIN_LAYER=met1`, heuristic off | Flow hoàn tất; DRC/LVS/antenna sạch                                      |
-| 06  | Thử tăng global-resizer slew margin                      | Kết quả vật lý không đổi so với run 05                                   |
-| 07  | Thử tăng placement-resizer slew margin                   | Dừng có kiểm soát do RAM tăng ~6.1 GiB và bước resize không hội tụ nhanh |
-| timer_01 | Countdown timer, CTS cluster 8                     | Flow sạch DRC/LVS/antenna nhưng còn 1 clock max-fanout violation          |
-| timer_02 | CTS cluster 4                                      | Run trung gian; fanout sạch nhưng còn 2 max-corner slew violations         |
-| timer_03/04 | Thử placement slew margin 30%/40%               | Không giảm 2 slow-corner slew warnings; không dùng làm run chính          |
-| timer_05/06 | Thử max wire global/synthesis sizing            | Không xử lý được 2 max-corner slew violations                             |
-| timer_07/08/09 | Placement max-wire 50/80/90 µm               | 90 µm sạch mọi corner với ít buffer nhất trong ba cấu hình                 |
-| timer_10 | KLayout runset và nguồn IR-drop                    | KLayout BEOL/off-grid sạch; IR-drop dùng bốn nguồn mỗi rail                |
-| timer_11 | Full KLayout FEOL/BEOL/off-grid                    | Run chính thức; toàn bộ sign-off sạch                                      |
-| stopwatch_01/03/05 | Thêm stopwatch, thử max-wire 90/80 µm     | Flow/GDS sạch nhưng còn 6 max-slew ở slow corner                           |
-| stopwatch_04 | Thử fanout constraint 5                        | Không dùng: giới hạn này áp cả clock tree, tạo 8 max-fanout violations      |
-| stopwatch_06 | Tách BCD display để giảm fanout                | Không dùng: diện tích tăng và dời điểm slew yếu sang decode FSM             |
-| stopwatch_07 | Guard-band slew 50% ở placement/global resizer | Run chính thức mới; 4/4 corner và toàn bộ sign-off sạch                     |
+| Run                | Thay đổi chính                                 | Kết quả                                                                  |
+| :----------------- | :--------------------------------------------- | :----------------------------------------------------------------------- |
+| 01                 | Baseline, global antenna repair                | Flow complete, DRC/LVS sạch nhưng 2 antenna violations                   |
+| 02                 | Heuristic diode, threshold 130 µm              | 62 diode, còn 1 antenna và 6 max-fanout violations                       |
+| 03                 | Threshold 120 µm                               | 106 diode, còn 1 antenna và 10 max-fanout violations                     |
+| 04                 | Route tối thiểu `met2` cho cả global/detailed  | Detailed route dừng vì guide pin-access met1 ngoài range                 |
+| 05                 | `RT_MIN_LAYER=met2`, `DRT_MIN_LAYER=met1`, off | Flow hoàn tất; DRC/LVS/antenna sạch                                      |
+| 06                 | Thử tăng global-resizer slew margin            | Kết quả vật lý không đổi so với run 05                                   |
+| 07                 | Thử tăng placement-resizer slew margin         | Dừng có kiểm soát do RAM tăng ~6.1 GiB và bước resize không hội tụ nhanh |
+| timer_01           | Countdown timer, CTS cluster 8                 | Flow sạch DRC/LVS/antenna nhưng còn 1 clock max-fanout violation         |
+| timer_02           | CTS cluster 4                                  | Run trung gian; fanout sạch nhưng còn 2 max-corner slew violations       |
+| timer_03/04        | Thử placement slew margin 30%/40%              | Không giảm 2 slow-corner slew warnings; không dùng làm run chính         |
+| timer_05/06        | Thử max wire global/synthesis sizing           | Không xử lý được 2 max-corner slew violations                            |
+| timer_07/08/09     | Placement max-wire 50/80/90 µm                 | 90 µm sạch mọi corner với ít buffer nhất trong ba cấu hình               |
+| timer_10           | KLayout runset và nguồn IR-drop                | KLayout BEOL/off-grid sạch; IR-drop dùng bốn nguồn mỗi rail              |
+| timer_11           | Full KLayout FEOL/BEOL/off-grid                | Run chính thức; toàn bộ sign-off sạch                                    |
+| stopwatch_01/03/05 | Thêm stopwatch, thử max-wire 90/80 µm          | Flow/GDS sạch nhưng còn 6 max-slew ở slow corner                         |
+| stopwatch_04       | Thử fanout constraint 5                        | Không dùng: giới hạn này áp cả clock tree, tạo 8 max-fanout violations   |
+| stopwatch_06       | Tách BCD display để giảm fanout                | Không dùng: diện tích tăng và dời điểm slew yếu sang decode FSM          |
+| stopwatch_07       | Guard-band slew 50% ở placement/global resizer | Run chính thức mới; 4/4 corner và toàn bộ sign-off sạch                  |
 
 Lưu ý báo cáo:
 

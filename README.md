@@ -143,15 +143,15 @@ stateDiagram-v2
     STOPWATCH_MODE --> NORMAL_MODE : btn_mode
 ```
 
-| Trạng thái        | Mã  | Mô tả                                               |
-| :---------------- | :-: | :-------------------------------------------------- |
-| `NORMAL_MODE`     | 0   | Đồng hồ chạy, hiển thị giờ hiện tại                 |
-| `SET_TIME_HOUR`   | 1   | `btn_up` tăng giờ hiện tại; `btn_next` chọn phút    |
-| `SET_TIME_MINUTE` | 2   | `btn_up` tăng phút hiện tại; `btn_next` chọn giờ    |
-| `SET_ALARM_HOUR`  | 3   | `btn_up` tăng giờ báo thức; `btn_next` chọn phút    |
-| `SET_ALARM_MINUTE`| 4   | `btn_up` tăng phút báo thức; `btn_next` chọn giờ    |
-| `SET_TIMER_MINUTE`| 5   | `btn_up` tăng phút timer; STOP để Start/Pause       |
-| `SET_TIMER_SECOND`| 6   | `btn_up` tăng giây timer; STOP để Start/Pause       |
+| Trạng thái        | Mã  | Mô tả                                                    |
+| :---------------- | :-: | :--------------------------------------------------------|
+| `NORMAL_MODE`     | 0   | Đồng hồ chạy, hiển thị giờ hiện tại                      |
+| `SET_TIME_HOUR`   | 1   | `btn_up` tăng giờ hiện tại; `btn_next` chọn phút         |
+| `SET_TIME_MINUTE` | 2   | `btn_up` tăng phút hiện tại; `btn_next` chọn giờ         |
+| `SET_ALARM_HOUR`  | 3   | `btn_up` tăng giờ báo thức; `btn_next` chọn phút         |
+| `SET_ALARM_MINUTE`| 4   | `btn_up` tăng phút báo thức; `btn_next` chọn giờ         |
+| `SET_TIMER_MINUTE`| 5   | `btn_up` tăng phút timer; STOP để Start/Pause            |
+| `SET_TIMER_SECOND`| 6   | `btn_up` tăng giây timer; STOP để Start/Pause            |
 | `STOPWATCH_MODE`  | 7   | Hiển thị stopwatch; STOP Start/Pause; UP Reset khi Pause |
 
 ### Cách dùng bộ đếm ngược
@@ -180,9 +180,9 @@ stateDiagram-v2
 | `button_conditioner`    | `rtl/button_conditioner.v`    | 2-FF sync → debounce counter → rising-edge detector. Hỗ trợ `DEBOUNCE_MS=0` cho simulation.                         |
 | `time_counter`          | `rtl/time_counter.v`          | Đếm HH:MM:SS 24h tự động khi `count_en=1`. Hỗ trợ tăng thủ công `inc_hh`, `inc_mm`.                                 |
 | `alarm_register`        | `rtl/alarm_register.v`        | Lưu `alarm_hh`, `alarm_mm`, `alarm_en`. Toggle enable qua `btn_alarm_enable_pulse`.                                 |
-| `control_fsm`           | `rtl/control_fsm.v`           | FSM 8 trạng thái. `btn_mode` đổi nhóm chế độ, `btn_next` chọn trường cần chỉnh.                                    |
-| `countdown_timer`       | `rtl/countdown_timer.v`       | Timer MM:SS; Start/Pause, chạy nền, giữ cờ hoàn tất cho đến khi nhấn STOP.                                        |
-| `stopwatch`             | `rtl/stopwatch.v`             | Stopwatch MM:SS; STOP Start/Pause, chạy nền, UP Reset chỉ khi đang Pause.                                         |
+| `control_fsm`           | `rtl/control_fsm.v`           | FSM 8 trạng thái. `btn_mode` đổi nhóm chế độ, `btn_next` chọn trường cần chỉnh.                                     |
+| `countdown_timer`       | `rtl/countdown_timer.v`       | Timer MM:SS; Start/Pause, chạy nền, giữ cờ hoàn tất cho đến khi nhấn STOP.                                          |
+| `stopwatch`             | `rtl/stopwatch.v`             | Stopwatch MM:SS; STOP Start/Pause, chạy nền, UP Reset chỉ khi đang Pause.                                           |
 | `alarm_controller`      | `rtl/alarm_controller.v`      | So sánh thời gian, quản lý `alarming`, timeout 60s, suppression sau STOP.                                           |
 | `seven_segment_decoder` | `rtl/seven_segment_decoder.v` | Tổ hợp thuần túy: BCD 0–9 → mã 7 đoạn active-low.                                                                   |
 | `display_driver`        | `rtl/display_driver.v`        | Quét 4 digit, gọi decoder, điều khiển `an[3:0]`; `dp` đổi trạng thái mỗi giây.                                      |
@@ -344,24 +344,24 @@ run -all
 
 ## 9. Tín hiệu quan sát trên waveform
 
-| Nhóm      | Tín hiệu                                                         | Mô tả                | Định dạng        |
-|:----------|:-----------------------------------------------------------------|:---------------------|:-----------------|
-| Clock     | `clk`                                                            | Clock hệ thống       | Digital          |
-| Clock     | `dut.u_tick_gen.tick_1hz`                                        | Xung 1 Hz            | Digital          |
-| Thời gian | `tb_hh`                                                          | Giờ hiện tại         | Unsigned decimal |
-| Thời gian | `tb_mm`                                                          | Phút hiện tại        | Unsigned decimal |
-| Thời gian | `tb_ss`                                                          | Giây hiện tại        | Unsigned decimal |
-| Báo thức  | `tb_alarm_hh`                                                    | Giờ báo thức         | Unsigned decimal |
-| Báo thức  | `tb_alarm_mm`                                                    | Phút báo thức        | Unsigned decimal |
-| Báo thức  | `tb_alarm_en`                                                    | Cờ bật/tắt           | Digital          |
-| Báo thức  | `alarm_out`                                                      | Alarm/timer cảnh báo | Digital          |
-| Timer     | `tb_timer_mm`, `tb_timer_ss`, `tb_timer_running`, `tb_timer_done` | Trạng thái timer | Unsigned/Digital |
+| Nhóm      | Tín hiệu                                                          | Mô tả                | Định dạng        |
+|:----------|:------------------------------------------------------------------|:---------------------|:-----------------|
+| Clock     | `clk`                                                             | Clock hệ thống       | Digital          |
+| Clock     | `dut.u_tick_gen.tick_1hz`                                         | Xung 1 Hz            | Digital          |
+| Thời gian | `tb_hh`                                                           | Giờ hiện tại         | Unsigned decimal |
+| Thời gian | `tb_mm`                                                           | Phút hiện tại        | Unsigned decimal |
+| Thời gian | `tb_ss`                                                           | Giây hiện tại        | Unsigned decimal |
+| Báo thức  | `tb_alarm_hh`                                                     | Giờ báo thức         | Unsigned decimal |
+| Báo thức  | `tb_alarm_mm`                                                     | Phút báo thức        | Unsigned decimal |
+| Báo thức  | `tb_alarm_en`                                                     | Cờ bật/tắt           | Digital          |
+| Báo thức  | `alarm_out`                                                       | Alarm/timer cảnh báo | Digital          |
+| Timer     | `tb_timer_mm`, `tb_timer_ss`, `tb_timer_running`, `tb_timer_done` | Trạng thái timer     | Unsigned/Digital |
 | Stopwatch | `tb_stopwatch_mm`, `tb_stopwatch_ss`, `tb_stopwatch_running`      | Trạng thái stopwatch | Unsigned/Digital |
-| FSM       | `tb_state`                                                       | Trạng thái FSM (0–7) | Unsigned decimal |
-| Buttons   | `btn_mode`, `btn_next`, `btn_up`, `btn_stop`, `btn_alarm_enable` | Nút nhấn raw         | Digital          |
-| Hiển thị  | `seg[6:0]`                                                       | Mã 7 đoạn            | Hex              |
-| Hiển thị  | `an[3:0]`                                                        | Chọn digit           | Binary           |
-| Hiển thị  | `dp`                                                             | Dấu chấm             | Digital          |
+| FSM       | `tb_state`                                                        | Trạng thái FSM (0–7) | Unsigned decimal |
+| Buttons   | `btn_mode`, `btn_next`, `btn_up`, `btn_stop`, `btn_alarm_enable`  | Nút nhấn raw         | Digital          |
+| Hiển thị  | `seg[6:0]`                                                        | Mã 7 đoạn            | Hex              |
+| Hiển thị  | `an[3:0]`                                                         | Chọn digit           | Binary           |
+| Hiển thị  | `dp`                                                              | Dấu chấm             | Digital          |
 
 ---
 
@@ -383,13 +383,13 @@ Yosys generic synthesis/check đã đạt cho cả `digital_clock_top` và
 `digital_clock_asic_top`. OpenLane map thiết kế vào thư viện
 `sky130_fd_sc_hd` với các kết quả chính:
 
-| Chỉ tiêu | Kết quả |
-|:--|--:|
-| Mapped logic cells | 1368 |
-| Mapped standard-cell area | 14093.5168 µm² |
-| Flip-flops / combinational cells | 248 / 1120 |
-| Buffers / inverters | 176 / 38 |
-| Clock | 50 MHz, period 20 ns |
+| Chỉ tiêu                    | Kết quả             |
+| :-------------------------- | :-------------------|
+| Mapped logic cells          | 1368                |
+| Mapped standard-cell area   | 14093.5168 µm²      |
+| Flip-flops / combinational  | 248 / 1120          |
+| Buffers / inverters         | 176 / 38            |
+| Clock                       | 50 MHz, period 20 ns|
 
 Bảng PPA, timing và sign-off đầy đủ nằm trong
 [`openlane/reports/final_metrics.md`](openlane/reports/final_metrics.md).
@@ -398,35 +398,35 @@ Bảng PPA, timing và sign-off đầy đủ nằm trong
 
 ## 12. Test case và kết quả mong đợi
 
-| TC   | Mô tả                   | Điều kiện đầu vào                       | Kết quả mong đợi                                                    | Kết quả thực tế |
-|:-----|:------------------------|:----------------------------------------|:--------------------------------------------------------------------|:----------------|
-| TC1  | Reset                   | `reset_n=0`                             | `hh=0, mm=0, ss=0, alarm_hh=6, alarm_mm=0, alarm_en=0, alarm_out=0` | ✅ PASS         |
-| TC2  | Đếm giây tự động        | Đợi 3 giây                              | `ss=3`                                                              | ✅ PASS         |
-| TC3  | Cuộn giây               | `00:00:59` → +1s                        | `00:01:00`                                                          | ✅ PASS         |
-| TC4  | Cuộn phút               | `00:59:59` → +1s                        | `01:00:00`                                                          | ✅ PASS         |
-| TC5  | Cuộn ngày               | `23:59:59` → +1s                        | `00:00:00`                                                          | ✅ PASS         |
-| TC6  | Chỉnh giờ               | SET_TIME_HOUR + `btn_up` × 3            | `hh=3`                                                              | ✅ PASS         |
-| TC7  | Chỉnh phút              | SET_TIME_MINUTE + `btn_up` × 5          | `mm=5`                                                              | ✅ PASS         |
-| TC8  | Cài giờ báo thức        | SET_ALARM_HOUR + `btn_up` × 2           | `alarm_hh=8`                                                        | ✅ PASS         |
-| TC9  | Cài phút báo thức       | SET_ALARM_MINUTE + `btn_up` × 10        | `alarm_mm=10`                                                       | ✅ PASS         |
-| TC10 | Toggle báo thức         | `btn_alarm_enable` × 2                  | `alarm_en` và LED trạng thái: ON → OFF                              | ✅ PASS         |
-| TC11 | Không kêu khi tắt       | Giờ trùng, `alarm_en=0`                 | `alarm_out=0`                                                       | ✅ PASS         |
-| TC12 | Kêu đúng giờ            | Giờ trùng, `alarm_en=1`, `ss=0`         | `alarm_out=1`                                                       | ✅ PASS         |
-| TC13 | STOP dừng báo thức      | `btn_stop` khi `alarm_out=1`            | `alarm_out=0`                                                       | ✅ PASS         |
-| TC14 | Không kêu lại cùng phút | Sau STOP, cùng phút                     | `alarm_out=0`                                                       | ✅ PASS         |
-| TC15 | Kêu lại lần sau         | Phút mới trùng giờ                      | `alarm_out=1`                                                       | ✅ PASS         |
-| TC16 | Tự tắt sau 60 giây      | Cho báo thức kêu đủ 60 xung `tick_1hz`  | Còn kêu ở giây 59, tắt tại giây 60                                  | ✅ PASS         |
-| TC17 | Hiển thị `12:34`        | Quét lần lượt bốn anode và chờ 1 giây   | `seg/an` đúng cho 1, 2, 3, 4; `dp` đổi trạng thái                   | ✅ PASS         |
-| TC18 | Chống dội nút           | Glitch 2 chu kỳ, sau đó nhấn ổn định    | Glitch bị bỏ qua, lần nhấn hợp lệ tạo đúng 1 pulse                  | ✅ PASS         |
-| TC19 | Cài timer               | TIMER + đặt `01:02`                     | Thanh ghi phút/giây và trạng thái chọn trường đúng                  | ✅ PASS         |
-| TC20 | Start/Pause timer       | STOP, đợi 1 giây, STOP                  | Timer giảm đúng một giây rồi giữ nguyên khi pause                   | ✅ PASS         |
-| TC21 | Timer chạy nền          | Resume, về NORMAL, đợi về `00:00`       | `timer_done=1`, `alarm_out=1`; STOP xác nhận và tắt                 | ✅ PASS         |
-| TC22 | Stopwatch               | STOP Start/Pause; chuyển màn hình; UP khi Pause | Đếm MM:SS và chạy nền đúng; Pause giữ giá trị; Reset về `00:00` | ✅ PASS         |
-| TC23 | Biên kết thúc timer     | Chạy countdown từ `00:01`               | Về `00:00`, dừng, giữ `timer_done=1` và bật `alarm_out`             | ✅ PASS         |
-| TC24 | Biên timer tại `59:59`  | Tăng từng trường khi Pause; sau đó chạy | Trường cài đặt wrap `59 → 00`; khi chạy đếm đúng `59:59 → 59:58`    | ✅ PASS         |
-| TC25 | Wrap stopwatch          | Stopwatch chạy tại `59:59`, thêm 1 giây | Về `00:00` và tiếp tục ở trạng thái Running                         | ✅ PASS         |
-| TC26 | Reset khi đang chạy     | Timer và stopwatch cùng Running         | Hai bộ đếm, cờ trạng thái và `alarm_out` đều được reset             | ✅ PASS         |
-| TC27 | Alarm và timer đồng thời| Alarm khớp lúc countdown về `00:00`      | Hai nguồn cảnh báo cùng bật; một lần STOP xác nhận cả hai           | ✅ PASS         |
+| TC   | Mô tả                    | Điều kiện đầu vào                       | Kết quả mong đợi                                                    | Kết quả thực tế |
+| :--- | :----------------------- | :-------------------------------------- | :------------------------------------------------------------------ | :-------------- |
+| TC1  | Reset                    | `reset_n=0`                             | `hh=0, mm=0, ss=0, alarm_hh=6, alarm_mm=0, alarm_en=0, alarm_out=0` | ✅ PASS         |
+| TC2  | Đếm giây tự động         | Đợi 3 giây                              | `ss=3`                                                              | ✅ PASS         |
+| TC3  | Cuộn giây                | `00:00:59` → +1s                        | `00:01:00`                                                          | ✅ PASS         |
+| TC4  | Cuộn phút                | `00:59:59` → +1s                        | `01:00:00`                                                          | ✅ PASS         |
+| TC5  | Cuộn ngày                | `23:59:59` → +1s                        | `00:00:00`                                                          | ✅ PASS         |
+| TC6  | Chỉnh giờ                | SET_TIME_HOUR + `btn_up` × 3            | `hh=3`                                                              | ✅ PASS         |
+| TC7  | Chỉnh phút               | SET_TIME_MINUTE + `btn_up` × 5          | `mm=5`                                                              | ✅ PASS         |
+| TC8  | Cài giờ báo thức         | SET_ALARM_HOUR + `btn_up` × 2           | `alarm_hh=8`                                                        | ✅ PASS         |
+| TC9  | Cài phút báo thức        | SET_ALARM_MINUTE + `btn_up` × 10        | `alarm_mm=10`                                                       | ✅ PASS         |
+| TC10 | Toggle báo thức          | `btn_alarm_enable` × 2                  | `alarm_en` và LED trạng thái: ON → OFF                              | ✅ PASS         |
+| TC11 | Không kêu khi tắt        | Giờ trùng, `alarm_en=0`                 | `alarm_out=0`                                                       | ✅ PASS         |
+| TC12 | Kêu đúng giờ             | Giờ trùng, `alarm_en=1`, `ss=0`         | `alarm_out=1`                                                       | ✅ PASS         |
+| TC13 | STOP dừng báo thức       | `btn_stop` khi `alarm_out=1`            | `alarm_out=0`                                                       | ✅ PASS         |
+| TC14 | Không kêu lại cùng phút  | Sau STOP, cùng phút                     | `alarm_out=0`                                                       | ✅ PASS         |
+| TC15 | Kêu lại lần sau          | Phút mới trùng giờ                      | `alarm_out=1`                                                       | ✅ PASS         |
+| TC16 | Tự tắt sau 60 giây       | Cho báo thức kêu đủ 60 xung `tick_1hz`  | Còn kêu ở giây 59, tắt tại giây 60                                  | ✅ PASS         |
+| TC17 | Hiển thị `12:34`         | Quét lần lượt bốn anode và chờ 1 giây   | `seg/an` đúng cho 1, 2, 3, 4; `dp` đổi trạng thái                   | ✅ PASS         |
+| TC18 | Chống dội nút            | Glitch 2 chu kỳ, sau đó nhấn ổn định    | Glitch bị bỏ qua, lần nhấn hợp lệ tạo đúng 1 pulse                  | ✅ PASS         |
+| TC19 | Cài timer                | TIMER + đặt `01:02`                     | Thanh ghi phút/giây và trạng thái chọn trường đúng                  | ✅ PASS         |
+| TC20 | Start/Pause timer        | STOP, đợi 1 giây, STOP                  | Timer giảm đúng một giây rồi giữ nguyên khi pause                   | ✅ PASS         |
+| TC21 | Timer chạy nền           | Resume, về NORMAL, đợi về `00:00`       | `timer_done=1`, `alarm_out=1`; STOP xác nhận và tắt                 | ✅ PASS         |
+| TC22 | Stopwatch                | STOP Start/Pause; chuyển màn hình; UP   | Đếm MM:SS và chạy nền đúng; Pause giữ giá trị; Reset về `00:00`     | ✅ PASS         |
+| TC23 | Biên kết thúc timer      | Chạy countdown từ `00:01`               | Về `00:00`, dừng, giữ `timer_done=1` và bật `alarm_out`             | ✅ PASS         |
+| TC24 | Biên timer tại `59:59`   | Tăng từng trường khi Pause; chạy tiếp   | Trường cài đặt wrap `59 → 00`; đếm đúng `59:59 → 59:58`             | ✅ PASS         |
+| TC25 | Wrap stopwatch           | Stopwatch chạy tại `59:59`, thêm 1 giây | Về `00:00` và tiếp tục ở trạng thái Running                         | ✅ PASS         |
+| TC26 | Reset khi đang chạy      | Timer và stopwatch cùng Running         | Hai bộ đếm, cờ trạng thái và `alarm_out` đều được reset             | ✅ PASS         |
+| TC27 | Alarm và timer đồng thời | Alarm khớp lúc countdown về `00:00`     | Hai nguồn cảnh báo cùng bật; một lần STOP xác nhận cả hai           | ✅ PASS         |
 
 **Tổng: 27 test case, 122/122 điểm kiểm tra PASSED**
 
