@@ -38,7 +38,7 @@
 | Bấm giờ        | Stopwatch MM:SS, Start/Pause bằng STOP, Reset bằng UP khi Pause        |
 | Mô phỏng       | Icarus Verilog 10+ / ModelSim / QuestaSim                              |
 | Synthesis      | Yosys generic và OpenLane/SKY130 ASIC                                  |
-| Kết quả TB     | **22 test cases, 87/87 check points PASSED**                           |
+| Kết quả TB     | **27 test cases, 122/122 check points PASSED**                         |
 
 ---
 
@@ -187,7 +187,7 @@ stateDiagram-v2
 | `seven_segment_decoder` | `rtl/seven_segment_decoder.v` | Tổ hợp thuần túy: BCD 0–9 → mã 7 đoạn active-low.                                                                   |
 | `display_driver`        | `rtl/display_driver.v`        | Quét 4 digit, gọi decoder, điều khiển `an[3:0]`; `dp` đổi trạng thái mỗi giây.                                      |
 | `digital_clock_top`     | `rtl/digital_clock_top.v`     | Top-level: kết nối tất cả module, mux hiển thị giờ/báo thức/timer/stopwatch theo mode.                              |
-| `tb_digital_clock_top`  | `sim/tb_digital_clock_top.v`  | Testbench tự kiểm tra 22 test case/87 điểm kiểm tra, dùng `CLK_FREQ_HZ=100`.                                        |
+| `tb_digital_clock_top`  | `sim/tb_digital_clock_top.v`  | Testbench tự kiểm tra 27 test case/122 điểm kiểm tra, dùng `CLK_FREQ_HZ=100`.                                       |
 
 ---
 
@@ -269,7 +269,7 @@ Kết quả mong đợi trên terminal:
   CLK_FREQ_HZ=100  DEBOUNCE_MS=0
 ============================================================
 ============================================================
-  Test Summary: 87 PASSED  0 FAILED
+  Test Summary: 122 PASSED  0 FAILED
 ============================================================
   >>> ALL TESTS PASSED <<<
 ```
@@ -422,8 +422,13 @@ Bảng PPA, timing và sign-off đầy đủ nằm trong
 | TC20 | Start/Pause timer       | STOP, đợi 1 giây, STOP                  | Timer giảm đúng một giây rồi giữ nguyên khi pause                   | ✅ PASS         |
 | TC21 | Timer chạy nền          | Resume, về NORMAL, đợi về `00:00`       | `timer_done=1`, `alarm_out=1`; STOP xác nhận và tắt                 | ✅ PASS         |
 | TC22 | Stopwatch               | STOP Start/Pause; chuyển màn hình; UP khi Pause | Đếm MM:SS và chạy nền đúng; Pause giữ giá trị; Reset về `00:00` | ✅ PASS         |
+| TC23 | Biên kết thúc timer     | Chạy countdown từ `00:01`               | Về `00:00`, dừng, giữ `timer_done=1` và bật `alarm_out`             | ✅ PASS         |
+| TC24 | Biên timer tại `59:59`  | Tăng từng trường khi Pause; sau đó chạy | Trường cài đặt wrap `59 → 00`; khi chạy đếm đúng `59:59 → 59:58`    | ✅ PASS         |
+| TC25 | Wrap stopwatch          | Stopwatch chạy tại `59:59`, thêm 1 giây | Về `00:00` và tiếp tục ở trạng thái Running                         | ✅ PASS         |
+| TC26 | Reset khi đang chạy     | Timer và stopwatch cùng Running         | Hai bộ đếm, cờ trạng thái và `alarm_out` đều được reset             | ✅ PASS         |
+| TC27 | Alarm và timer đồng thời| Alarm khớp lúc countdown về `00:00`      | Hai nguồn cảnh báo cùng bật; một lần STOP xác nhận cả hai           | ✅ PASS         |
 
-**Tổng: 22 test case, 87/87 điểm kiểm tra PASSED**
+**Tổng: 27 test case, 122/122 điểm kiểm tra PASSED**
 
 ---
 
@@ -468,7 +473,7 @@ Chương 5: Triển khai RTL
 Chương 6: Mô phỏng và Kiểm chứng
   6.1 Môi trường mô phỏng (Icarus Verilog)
   6.2 Phương pháp testbench tự kiểm tra
-  6.3 Kết quả từng test case (TC1–TC22)
+  6.3 Kết quả từng test case (TC1–TC27)
   6.4 Phân tích waveform
   6.5 Đánh giá kết quả mô phỏng
 
@@ -544,7 +549,7 @@ Slide 10 — Timing and Sign-off
 
 Slide 11 — Conclusion & Future Work
   - All requirements met
-  - 87/87 simulation check points passed
+  - 122/122 simulation check points passed
   - Core-level OpenLane flow completed and GDSII generated
   - FPGA and board validation are outside the project scope
 ```

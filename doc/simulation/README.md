@@ -30,6 +30,10 @@ context before and after the event. Do not crop away the time scale.
 Mười ảnh trong checklist đã được xuất trực tiếp từ
 `sim/tb_digital_clock_top.vcd`:
 
+Testbench hiện chạy 27 test case với 122/122 điểm kiểm tra PASS. Mười ảnh dưới
+đây chọn các kịch bản đại diện; các test biên TC23–TC27 vẫn được lưu đầy đủ
+trong VCD và báo cáo PASS/FAIL trên terminal.
+
 ```text
 01_reset.png
 02_second_rollover.png

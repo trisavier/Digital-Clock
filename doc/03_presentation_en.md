@@ -65,8 +65,8 @@ Insert the FSM diagram from the README.
 
 - Self-checking top-level testbench.
 - Simulation clock reduced to 100 Hz.
-- 22 test cases and 87 automated check points.
-- Icarus Verilog result: 87 PASS, 0 FAIL.
+- 27 test cases and 122 automated check points.
+- Icarus Verilog result: 122 PASS, 0 FAIL.
 - Verilator strict Verilog-2001 lint: PASS.
 
 Insert waveform screenshots for rollover, alarm trigger, STOP and timeout.

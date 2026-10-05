@@ -1,6 +1,6 @@
 # Trạng thái RTL-to-GDSII
 
-> Cập nhật gần nhất: 2026-10-01, Asia/Bangkok
+> Cập nhật gần nhất: 2026-10-05, Asia/Bangkok
 >
 > Trạng thái tổng thể: **Countdown timer và stopwatch đã hoàn tất core-level RTL-to-GDSII**
 >
@@ -8,7 +8,7 @@
 
 ## Tóm tắt nhanh
 
-- Regression RTL hiện tại: **87 PASS, 0 FAIL** (bao gồm countdown timer và stopwatch).
+- Regression RTL hiện tại: **122 PASS, 0 FAIL** (bao gồm các test biên và cảnh báo đồng thời).
 - Verilator lint cho top RTL/generic và ASIC: **PASS**.
 - Yosys check cho hai top: **0 problems**.
 - OpenLane flow: **flow completed**.
@@ -45,7 +45,7 @@
 | 18  | KLayout GDS XOR                      | ✅ Xong     | 0 difference                                |
 | 19  | KLayout DRC                          | ✅ Xong     | FEOL/BEOL/off-grid, 0 violation              |
 | 20  | Xuất DEF/LEF/netlist/SDF/SPEF/GDS    | ✅ Xong     | Nằm trong `results/final/`                  |
-| 21  | Regression RTL hiện tại              | ✅ Xong     | 87 PASS, 0 FAIL; cả hai top lint/synth sạch |
+| 21  | Regression RTL hiện tại              | ✅ Xong     | 122 PASS, 0 FAIL; cả hai top lint/synth sạch |
 | 22  | Tài liệu và bảng PPA                 | ✅ Xong     | `doc/04_openlane_physical_design.md`        |
 
 ## Artifact đang dùng

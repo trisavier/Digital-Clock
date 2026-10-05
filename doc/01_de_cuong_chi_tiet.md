@@ -124,9 +124,9 @@ bộ hai flip-flop, debounce và phát hiện cạnh để tạo pulse một chu
 ## 10. Kết quả đã đạt được
 
 - Toàn bộ mã nguồn RTL và testbench.
-- Testbench hiện có 22 test case với **87/87 điểm kiểm tra PASS**; bao phủ reset,
-  rollover thời gian, chỉnh giờ/báo thức, alarm, debounce, hiển thị, countdown
-  và stopwatch.
+- Testbench hiện có 27 test case với **122/122 điểm kiểm tra PASS**; bao phủ
+  reset, rollover thời gian, chỉnh giờ/báo thức, alarm, debounce, hiển thị,
+  countdown, stopwatch, reset khi đang chạy và cảnh báo đồng thời.
 - Verilator 5.044 lint sạch cho `digital_clock_top` và
   `digital_clock_asic_top`; Yosys 0.33 synthesis/check hai top và báo 0 problems.
 - Run OpenLane chính thức là `RUN_2026.10.01_stopwatch_07_final`, sử dụng

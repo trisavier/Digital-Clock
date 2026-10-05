@@ -9,8 +9,8 @@
 //
 //   Button press simulation:
 //     Buttons are directly assigned (no pass-by-reference task).
-//     Each press holds the button HIGH for 4 clock cycles, then releases.
-//     After release, 4 more cycles are waited for the pulse to propagate.
+//     Each press holds the button HIGH for 5 clock cycles, then releases.
+//     After release, 5 more cycles are waited for the pulse to propagate.
 //
 //   Test cases:
 //     TC1  : Reset behaviour
@@ -35,6 +35,11 @@
 //     TC20 : Start and pause the countdown
 //     TC21 : Countdown runs in background and signals completion
 //     TC22 : Stopwatch Start/Pause, background count, display and paused Reset
+//     TC23 : Countdown terminal boundary 00:01 -> 00:00
+//     TC24 : Countdown setting wrap and running boundary at 59:59
+//     TC25 : Stopwatch rollover 59:59 -> 00:00
+//     TC26 : Reset while countdown and stopwatch are running
+//     TC27 : Alarm trigger and countdown completion on the same tick
 // =============================================================================
 
 `timescale 1ns/1ps
@@ -127,6 +132,7 @@ module tb_digital_clock_top;
     wire [5:0] tb_timer_ss = dut.u_timer.timer_ss;
     wire       tb_timer_running = dut.u_timer.timer_running;
     wire       tb_timer_done = dut.u_timer.timer_done;
+    wire       tb_alarm_ringing = dut.u_alarm_ctrl.alarming;
     wire [5:0] tb_stopwatch_mm = dut.u_stopwatch.stopwatch_mm;
     wire [5:0] tb_stopwatch_ss = dut.u_stopwatch.stopwatch_ss;
     wire       tb_stopwatch_running = dut.u_stopwatch.stopwatch_running;
@@ -164,6 +170,45 @@ module tb_digital_clock_top;
                 $display("[FAIL] %-30s expected=%0d  got=%0d", label, expected, actual);
                 fail_count = fail_count + 1;
             end
+        end
+    endtask
+
+    // =========================================================================
+    // Tasks: preload long-running counters at boundary values. These are
+    // testbench-only accelerators, equivalent to force_time above.
+    // =========================================================================
+    task force_countdown;
+        input [5:0] fmm;
+        input [5:0] fss;
+        input       frunning;
+        input       fdone;
+        begin
+            force dut.u_timer.timer_mm = fmm;
+            force dut.u_timer.timer_ss = fss;
+            force dut.u_timer.timer_running = frunning;
+            force dut.u_timer.timer_done = fdone;
+            repeat(2) @(posedge clk);
+            release dut.u_timer.timer_mm;
+            release dut.u_timer.timer_ss;
+            release dut.u_timer.timer_running;
+            release dut.u_timer.timer_done;
+            repeat(2) @(posedge clk);
+        end
+    endtask
+
+    task force_stopwatch;
+        input [5:0] fmm;
+        input [5:0] fss;
+        input       frunning;
+        begin
+            force dut.u_stopwatch.stopwatch_mm = fmm;
+            force dut.u_stopwatch.stopwatch_ss = fss;
+            force dut.u_stopwatch.stopwatch_running = frunning;
+            repeat(2) @(posedge clk);
+            release dut.u_stopwatch.stopwatch_mm;
+            release dut.u_stopwatch.stopwatch_ss;
+            release dut.u_stopwatch.stopwatch_running;
+            repeat(2) @(posedge clk);
         end
     endtask
 
@@ -669,6 +714,108 @@ module tb_digital_clock_top;
         check({an, seg}, {4'b1101, 7'b000_0001}, "TC22 stopwatch tens second=0");
         wait_for_an(4'b1110);
         check({an, seg}, {4'b1110, 7'b000_0001}, "TC22 stopwatch second=0");
+
+        // ---------------------------------------------------------------------
+        // TC23: Countdown terminal boundary. A running timer at 00:01 must
+        // become 00:00, stop, latch done and assert the shared alarm output.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC23: Countdown terminal boundary 00:01 -> 00:00 ---");
+        do_reset;
+        nav_to_state(3'd6);
+        press_up;
+        press_stop;
+        check(tb_timer_running, 1'b1, "TC23 timer running");
+        wait_seconds(1);
+        repeat(2) @(posedge clk);
+        check(tb_timer_mm, 6'd0, "TC23 timer minutes=0");
+        check(tb_timer_ss, 6'd0, "TC23 timer seconds=0");
+        check(tb_timer_running, 1'b0, "TC23 timer stopped");
+        check(tb_timer_done, 1'b1, "TC23 timer done latched");
+        check(alarm_out, 1'b1, "TC23 completion alarm on");
+        press_stop;
+        check(tb_timer_done, 1'b0, "TC23 completion acknowledged");
+
+        // ---------------------------------------------------------------------
+        // TC24: Countdown is a down-counter, so 59:59 does not jump directly
+        // to 00:00 while running. Its configurable minute and second fields
+        // independently wrap from 59 to 00 when incremented while paused.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC24: Countdown setting wrap 59:59 -> 00:00 ---");
+        do_reset;
+        nav_to_state(3'd5);
+        force_countdown(6'd59, 6'd59, 1'b0, 1'b0);
+        check(tb_timer_mm, 6'd59, "TC24 initial minutes=59");
+        check(tb_timer_ss, 6'd59, "TC24 initial seconds=59");
+        press_up;
+        check(tb_timer_mm, 6'd0, "TC24 minute wraps to 0");
+        check(tb_timer_ss, 6'd59, "TC24 seconds still 59");
+        press_next;
+        press_up;
+        check(tb_timer_ss, 6'd0, "TC24 second wraps to 0");
+        force_countdown(6'd59, 6'd59, 1'b1, 1'b0);
+        wait_seconds(1);
+        repeat(2) @(posedge clk);
+        check(tb_timer_mm, 6'd59, "TC24 running minutes remain 59");
+        check(tb_timer_ss, 6'd58, "TC24 running decrements to 59:58");
+        check(tb_timer_running, 1'b1, "TC24 countdown still running");
+
+        // ---------------------------------------------------------------------
+        // TC25: Stopwatch is a count-up counter and must wrap 59:59 -> 00:00
+        // on the next 1 Hz enable while remaining in the running state.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC25: Stopwatch rollover 59:59 -> 00:00 ---");
+        do_reset;
+        nav_to_state(3'd7);
+        force_stopwatch(6'd59, 6'd59, 1'b1);
+        wait_seconds(1);
+        repeat(2) @(posedge clk);
+        check(tb_stopwatch_mm, 6'd0, "TC25 stopwatch minutes=0");
+        check(tb_stopwatch_ss, 6'd0, "TC25 stopwatch seconds=0");
+        check(tb_stopwatch_running, 1'b1, "TC25 stopwatch still running");
+
+        // ---------------------------------------------------------------------
+        // TC26: Synchronous active-low reset must clear both auxiliary counters
+        // and their status flags even when both are actively counting.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC26: Reset while timer and stopwatch are running ---");
+        do_reset;
+        nav_to_state(3'd6);
+        repeat(5) press_up;
+        press_stop;
+        press_mode;
+        press_stop;
+        check(tb_timer_running, 1'b1, "TC26 timer running before reset");
+        check(tb_stopwatch_running, 1'b1, "TC26 stopwatch running before reset");
+        do_reset;
+        check(tb_state, 3'd0, "TC26 state reset to NORMAL");
+        check(tb_timer_mm, 6'd0, "TC26 timer minutes reset");
+        check(tb_timer_ss, 6'd0, "TC26 timer seconds reset");
+        check(tb_timer_running, 1'b0, "TC26 timer stopped by reset");
+        check(tb_timer_done, 1'b0, "TC26 timer done cleared");
+        check(tb_stopwatch_mm, 6'd0, "TC26 stopwatch minutes reset");
+        check(tb_stopwatch_ss, 6'd0, "TC26 stopwatch seconds reset");
+        check(tb_stopwatch_running, 1'b0, "TC26 stopwatch stopped by reset");
+        check(alarm_out, 1'b0, "TC26 alarm output reset");
+
+        // ---------------------------------------------------------------------
+        // TC27: The default alarm (06:00) and a 00:01 countdown expire on the
+        // same tick. Both sources must latch independently; one STOP press must
+        // acknowledge both because they share the user-facing alarm output.
+        // ---------------------------------------------------------------------
+        $display("\n--- TC27: Simultaneous alarm trigger and timer completion ---");
+        do_reset;
+        press_alarm_en;
+        force_time(5'd5, 6'd59, 6'd59);
+        force_countdown(6'd0, 6'd1, 1'b1, 1'b0);
+        wait_seconds(1);
+        repeat(5) @(posedge clk);
+        check(tb_timer_done, 1'b1, "TC27 timer done asserted");
+        check(tb_alarm_ringing, 1'b1, "TC27 clock alarm ringing");
+        check(alarm_out, 1'b1, "TC27 shared alarm output on");
+        press_stop;
+        check(tb_timer_done, 1'b0, "TC27 timer done acknowledged");
+        check(tb_alarm_ringing, 1'b0, "TC27 clock alarm stopped");
+        check(alarm_out, 1'b0, "TC27 shared alarm output off");
 
         // =====================================================================
         // Final summary

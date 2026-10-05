@@ -91,7 +91,10 @@ Trình bày giao diện và hoạt động của từng module trong `rtl/`. Nh�
 
 Testbench sử dụng `CLK_FREQ_HZ=100` và `DEBOUNCE_MS=0` cho DUT để giảm thời
 gian chạy. Một instance conditioner riêng được dùng để kiểm tra debounce thật.
-Kết quả hiện tại gồm 22 test case với 87/87 điểm kiểm tra PASS.
+Kết quả hiện tại gồm 27 test case với 122/122 điểm kiểm tra PASS. Các test biên
+bổ sung kiểm tra countdown kết thúc tại `00:00`, wrap trường cài đặt timer,
+stopwatch `59:59 → 00:00`, reset khi các bộ đếm đang chạy và alarm/countdown
+cùng phát cảnh báo.
 
 Các waveform cần trình bày được liệt kê trong `doc/simulation/README.md`.
 
