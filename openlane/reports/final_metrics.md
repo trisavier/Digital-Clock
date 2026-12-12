@@ -1,5 +1,8 @@
 # Final OpenLane metrics
 
+> Hồ sơ phiên bản 4 chữ số. Đối với RTL 6 chữ số ngày 2026-12-10,
+> xem [trạng thái hiện tại](../PROGRESS.md); không dùng bảng này làm số liệu bản mới.
+
 Nguồn: `RUN_2026.10.01_stopwatch_07_final`, OpenLane 1.0.2, SKY130A,
 `sky130_fd_sc_hd`. Không có số liệu nào trong bảng dưới là ước đoán thủ công.
 

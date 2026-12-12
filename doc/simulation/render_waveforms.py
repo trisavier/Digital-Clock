@@ -3,7 +3,7 @@
 
 The script intentionally has no simulator dependency.  It reads the existing
 Icarus Verilog VCD, locates the relevant testbench events, and exports the
-ten evidence images listed in doc/simulation/README.md.
+ten default evidence images listed in doc/simulation/README.md.
 """
 
 from __future__ import annotations
@@ -118,13 +118,15 @@ TB = "tb_digital_clock_top"
 HH = f"{TB}.tb_hh[4:0]"
 MM = f"{TB}.tb_mm[5:0]"
 SS = f"{TB}.tb_ss[5:0]"
-STATE = f"{TB}.tb_state[2:0]"
+STATE = f"{TB}.tb_state[3:0]"
 ALARM_OUT = f"{TB}.alarm_out"
 TIMER_MM = f"{TB}.tb_timer_mm[5:0]"
+TIMER_HH = f"{TB}.tb_timer_hh[4:0]"
 TIMER_SS = f"{TB}.tb_timer_ss[5:0]"
 TIMER_RUNNING = f"{TB}.tb_timer_running"
 TIMER_DONE = f"{TB}.tb_timer_done"
 STOPWATCH_MM = f"{TB}.tb_stopwatch_mm[5:0]"
+STOPWATCH_HH = f"{TB}.tb_stopwatch_hh[4:0]"
 STOPWATCH_SS = f"{TB}.tb_stopwatch_ss[5:0]"
 STOPWATCH_RUNNING = f"{TB}.tb_stopwatch_running"
 
@@ -167,6 +169,34 @@ def find_fall(vcd: VCD, path: str, occurrence: int = 1) -> int:
             if found == occurrence:
                 return time
     raise RuntimeError(f"Cannot locate falling edge #{occurrence} for {path}")
+
+
+def find_rise_after(vcd: VCD, path: str, after_time: int) -> int:
+    changes = vcd.changes(path)
+    for index, (time, value) in enumerate(changes):
+        if time > after_time and previous_value(changes, index) == "0" and value == "1":
+            return time
+    raise RuntimeError(f"Cannot locate rising edge for {path} after {after_time}")
+
+
+def find_last_rise_before(vcd: VCD, path: str, before_time: int) -> int:
+    result: int | None = None
+    changes = vcd.changes(path)
+    for index, (time, value) in enumerate(changes):
+        if time >= before_time:
+            break
+        if previous_value(changes, index) == "0" and value == "1":
+            result = time
+    if result is None:
+        raise RuntimeError(f"Cannot locate rising edge for {path} before {before_time}")
+    return result
+
+
+def find_change_after(vcd: VCD, path: str, after_time: int) -> int:
+    for time, _ in vcd.changes(path):
+        if time > after_time:
+            return time
+    raise RuntimeError(f"Cannot locate change for {path} after {after_time}")
 
 
 def find_nonzero_to_zero_after(vcd: VCD, path: str, after_time: int) -> int:
@@ -331,6 +361,14 @@ def main() -> None:
     stopwatch_reset = find_nonzero_to_zero_after(
         vcd, STOPWATCH_SS, stopwatch_pause
     )
+    mode_raw_rise = find_last_rise_before(vcd, f"{TB}.btn_mode", mode_enter)
+    mode_pulse_rise = find_last_rise_before(
+        vcd, f"{TB}.dut.btn_mode_pulse", mode_enter
+    )
+    up_pulse_after_mode = find_rise_after(
+        vcd, f"{TB}.dut.btn_up_pulse", mode_enter
+    )
+    hh_update_after_up = find_change_after(vcd, HH, up_pulse_after_mode)
 
     render(
         vcd,
@@ -463,17 +501,19 @@ def main() -> None:
     render(
         vcd,
         "08_display_scan.png",
-        "TC17 — Four-digit multiplexed display for 12:34",
-        display_time + 1_030 * ns,
-        display_time + 1_620 * ns,
+        "TC17 — Six-digit multiplexed display for 12:34:56",
+        display_time + 30 * ns,
+        display_time + 1_230 * ns,
         [
-            ("d3 (hour tens)", f"{TB}.dut.d3[3:0]", "dec"),
-            ("d2 (hour ones)", f"{TB}.dut.d2[3:0]", "dec"),
-            ("d1 (minute tens)", f"{TB}.dut.d1[3:0]", "dec"),
-            ("d0 (minute ones)", f"{TB}.dut.d0[3:0]", "dec"),
-            ("digit_sel", f"{TB}.dut.u_display.digit_sel[1:0]", "dec"),
+            ("d5 (hour tens)", f"{TB}.dut.d5[3:0]", "dec"),
+            ("d4 (hour ones)", f"{TB}.dut.d4[3:0]", "dec"),
+            ("d3 (minute tens)", f"{TB}.dut.d3[3:0]", "dec"),
+            ("d2 (minute ones)", f"{TB}.dut.d2[3:0]", "dec"),
+            ("d1 (second tens)", f"{TB}.dut.d1[3:0]", "dec"),
+            ("d0 (second ones)", f"{TB}.dut.d0[3:0]", "dec"),
+            ("digit_sel", f"{TB}.dut.u_display.digit_sel[2:0]", "dec"),
             ("active_digit", f"{TB}.dut.u_display.active_digit[3:0]", "dec"),
-            ("an", f"{TB}.an[3:0]", "bin4"),
+            ("an", f"{TB}.an[5:0]", "bin6"),
             ("seg", f"{TB}.seg[6:0]", "bin7"),
             ("dp", f"{TB}.dp", "digital"),
         ],
@@ -526,6 +566,40 @@ def main() -> None:
             (stopwatch_reset, "UP / reset while paused"),
         ],
     )
+
+    # The Controller–Datapath figure is intentionally optional.  The default
+    # report set follows sim/view.gtkw and exports only figures 01–10.
+    if os.environ.get("INCLUDE_CONTROLLER_DATAPATH_TIMING") == "1":
+        render(
+            vcd,
+            "11_controller_datapath_timing.png",
+            "Controller–Datapath timing: input conditioning, FSM decision and register update",
+            mode_raw_rise - 20 * ns,
+            hh_update_after_up + 35 * ns,
+            [
+                ("clk", f"{TB}.clk", "digital"),
+                ("btn_mode (raw)", f"{TB}.btn_mode", "digital"),
+                ("sync_ff1", f"{TB}.dut.u_bc_mode.sync_ff1", "digital"),
+                ("sync_ff2", f"{TB}.dut.u_bc_mode.sync_ff2", "digital"),
+                ("db_stable", f"{TB}.dut.u_bc_mode.db_stable", "digital"),
+                ("btn_mode_pulse", f"{TB}.dut.btn_mode_pulse", "digital"),
+                ("FSM state", STATE, "dec"),
+                ("count_en", f"{TB}.dut.count_en", "digital"),
+                ("btn_up (raw)", f"{TB}.btn_up", "digital"),
+                ("btn_up_pulse", f"{TB}.dut.btn_up_pulse", "digital"),
+                ("inc_time_hh", f"{TB}.dut.inc_time_hh", "digital"),
+                ("datapath hh", HH, "dec"),
+                ("display d5", f"{TB}.dut.d5[3:0]", "dec"),
+                ("display d4", f"{TB}.dut.d4[3:0]", "dec"),
+            ],
+            [
+                (mode_raw_rise, "raw MODE"),
+                (mode_pulse_rise, "conditioned pulse"),
+                (mode_enter, "FSM → SET_TIME_HOUR"),
+                (up_pulse_after_mode, "UP pulse"),
+                (hh_update_after_up, "datapath HH updated"),
+            ],
+        )
 
 
 if __name__ == "__main__":

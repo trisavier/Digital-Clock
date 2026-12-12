@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c31">
+  <meta name="description" content="Trình diễn tương tác đồng hồ số RTL và bằng chứng mô phỏng, ASIC core SKY130A của dự án Digital Clock.">
+  <title>Digital Clock | Trình diễn RTL và ASIC core</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="main.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#dau-trang" aria-label="Về đầu trang">
+      <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>DIGITAL CLOCK <small>RTL / SKY130A</small></span>
+    </a>
+    <nav aria-label="Điều hướng">
+      <a href="#trinh-dien">Trình diễn</a>
+      <a href="#kien-truc">Kiến trúc</a>
+      <a href="#bang-chung">Bằng chứng</a>
+    </nav>
+  </header>
+
+  <main id="dau-trang">
+    <section class="intro page-width" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="eyebrow"><span class="small-square"></span> ĐỒ ÁN THIẾT KẾ SỐ</p>
+        <h1 id="title">Từ nút bấm đến <em>layout ASIC.</em></h1>
+        <p class="intro-lead">Một cách trực quan để giới thiệu bộ đồng hồ số 24 giờ: thao tác như người dùng, quan sát trạng thái RTL, rồi đối chiếu với waveform và GDSII của dự án.</p>
+        <div class="intro-tags" aria-label="Thông tin dự án">
+          <span>Verilog-2001</span><span>OpenLane 1.0.2</span><span>SKY130A · 130 nm</span>
+        </div>
+      </div>
+      <div class="intro-aside" aria-label="Tóm tắt kết quả thật">
+        <div class="aside-label">RUN CHÍNH THỨC <span class="aside-line"></span> 07_FINAL</div>
+        <div class="aside-stat"><strong>122<span>/122</span></strong><small>phép kiểm tra RTL đạt</small></div>
+        <div class="aside-stat"><strong>1.368</strong><small>ô chuẩn sau tổng hợp</small></div>
+        <div class="aside-foot">Các số liệu được lấy từ báo cáo của run chính thức.</div>
+      </div>
+    </section>
+
+    <section id="trinh-dien" class="showcase page-width" aria-labelledby="demo-title">
+      <div class="section-head">
+        <div><p class="eyebrow">01 / THAO TÁC</p><h2 id="demo-title">Thử từng chế độ</h2></div>
+        <p class="section-note">Phần này mô phỏng hành vi chức năng theo RTL. Mỗi bước “+1 giây” đại diện cho một xung <code>tick_1hz</code>.</p>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="instrument">
+          <div class="instrument-top"><span class="device-label">DIGITAL CLOCK / FOUR DIGITS</span><span id="device-mode" class="mode-label">Xem giờ</span></div>
+          <div class="display-frame">
+            <div id="seven-segment" class="seven-segment" role="img" aria-label="LED 7 đoạn hiển thị 00:00"></div>
+            <div class="display-meta"><span id="display-source">Giờ hiện tại · HH:MM</span><span id="display-field">Trường chọn: HH:MM</span></div>
+          </div>
+          <div class="indicators">
+            <div class="indicator" id="alarm-enabled-indicator"><span class="led"></span><span>Báo thức bật</span><strong id="alarm-enabled-text">TẮT</strong></div>
+            <div class="indicator alert" id="alarm-output-indicator"><span class="led"></span><span><code>alarm_out</code></span><strong id="alarm-output-text">0</strong></div>
+            <div class="indicator" id="count-enabled-indicator"><span class="led"></span><span><code>count_en</code></span><strong id="count-enabled-text">1</strong></div>
+          </div>
+          <div class="device-controls" aria-label="Nút điều khiển đồng hồ">
+            <button type="button" data-press="mode"><span>MODE</span><small>Đổi nhóm</small></button>
+            <button type="button" data-press="next"><span>NEXT</span><small>Đổi trường</small></button>
+            <button type="button" data-press="up"><span>UP</span><small>Tăng / đặt lại</small></button>
+            <button type="button" data-press="stop" class="stop-button"><span>STOP</span><small>Dừng / bắt đầu</small></button>
+            <button type="button" data-press="alarm"><span>ALARM</span><small>Bật / tắt</small></button>
+          </div>
+          <div class="instrument-bottom">
+            <button type="button" id="play-button" class="primary-button" aria-pressed="false">▶ Chạy thời gian</button>
+            <button type="button" id="tick-button" class="secondary-button">+1 giây</button>
+            <button type="button" id="reset-button" class="secondary-button">Reset</button>
+            <label class="speed-control">Tốc độ <select id="speed-select" aria-label="Tốc độ mô phỏng"><option value="1">1×</option><option value="10">10×</option><option value="60">60×</option></select></label>
+          </div>
+        </div>
+
+        <aside class="live-panel" aria-label="Trạng thái bên trong">
+          <div class="live-heading"><div><p class="eyebrow">TRẠNG THÁI NỘI BỘ</p><h3>Trong từng khối</h3></div><span class="live-icon" aria-hidden="true">◈</span></div>
+          <div class="live-state"><span>FSM</span><strong id="fsm-state">NORMAL_MODE</strong><small id="fsm-description">Xem giờ</small></div>
+          <div class="live-values">
+            <div><span>Giờ hiện tại</span><strong id="wall-time">00:00:00</strong></div>
+            <div><span>Báo thức</span><strong id="alarm-time">06:00</strong></div>
+            <div><span>Đếm ngược</span><strong id="timer-time">00:00</strong><small id="timer-status">Dừng</small></div>
+            <div><span>Bấm giờ</span><strong id="stopwatch-time">00:00</strong><small id="stopwatch-status">Dừng</small></div>
+          </div>
+          <div class="last-event"><span>THAO TÁC VỪA THỰC HIỆN</span><p id="last-event-text" aria-live="polite">Reset: 00:00:00; báo thức 06:00 và đang tắt.</p></div>
+        </aside>
+      </div>
+
+      <div class="scenario-panel">
+        <div><p class="eyebrow">TÌNH HUỐNG MẪU</p><p>Chọn một mốc khởi đầu, sau đó bấm <b>+1 giây</b> hoặc <b>Chạy thời gian</b>.</p></div>
+        <div class="scenario-buttons" aria-label="Chọn tình huống mẫu">
+          <button type="button" data-preset="midnight">Qua nửa đêm</button>
+          <button type="button" data-preset="alarm">Báo thức 06:00</button>
+          <button type="button" data-preset="timer">Đếm ngược 00:06</button>
+          <button type="button" data-preset="stopwatch">Bấm giờ chạy nền</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="kien-truc" class="architecture page-width" aria-labelledby="architecture-title">
+      <div class="section-head"><div><p class="eyebrow">02 / CẤU TRÚC</p><h2 id="architecture-title">Controller và Datapath</h2></div><p class="section-note">Các khối sáng lên theo tác vụ vừa thực hiện. Đây là cách giải thích luồng dữ liệu, không phải ảnh schematic tự động.</p></div>
+      <div class="architecture-grid">
+        <article class="architecture-card support" data-blocks="button_conditioner,tick_generator">
+          <p class="card-index">ĐẦU VÀO</p><h3>Chuẩn hóa tín hiệu</h3><p><code>button_conditioner</code> tạo xung nút nhấn. <code>tick_generator</code> tạo <code>tick_1hz</code> và <code>scan_tick</code>.</p>
+        </article>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <article class="architecture-card controller" data-blocks="control_fsm,digital_clock_top,alarm_controller">
+          <p class="card-index">KHỐI ĐIỀU KHIỂN</p><h3>Controller</h3><p><code>control_fsm</code> chọn chế độ; logic STOP trong top-level phân xử tác vụ; <code>alarm_controller</code> điều khiển báo thức.</p>
+        </article>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <article class="architecture-card datapath" data-blocks="time_counter,alarm_register,countdown_timer,stopwatch,display_driver">
+          <p class="card-index">ĐƯỜNG DỮ LIỆU</p><h3>Datapath</h3><p>Các bộ đếm, thanh ghi báo thức và khối hiển thị lưu, cập nhật và đưa dữ liệu ra LED 7 đoạn.</p>
+        </article>
+      </div>
+      <div class="signal-strip"><span>TÍN HIỆU VỪA LIÊN QUAN</span><div id="signal-list" class="signal-list" aria-live="polite"><code>reset_n</code></div></div>
+    </section>
+
+    <section id="bang-chung" class="evidence" aria-labelledby="evidence-title">
+      <div class="page-width">
+        <div class="section-head"><div><p class="eyebrow">03 / ĐỐI CHIẾU</p><h2 id="evidence-title">Kết quả từ công cụ thật</h2></div><p class="section-note">Các hình bên dưới lấy từ waveform VCD và GDSII của run chính thức. Nhấn ảnh để xem lớn.</p></div>
+        <div class="metric-grid">
+          <div><strong>27</strong><span>trường hợp kiểm thử</span></div>
+          <div><strong>122/122</strong><span>phép kiểm tra đạt</span></div>
+          <div><strong>1.368</strong><span>ô chuẩn sau tổng hợp</span></div>
+          <div><strong>0</strong><span>vi phạm DRC / lỗi LVS</span></div>
+        </div>
+        <div class="evidence-grid">
+          <figure class="evidence-card">
+            <button type="button" class="image-button" data-image="../doc/simulation/11_controller_datapath_timing.png" data-caption="Quan hệ thời gian Controller–Datapath trên GTKWave"><img src="../doc/simulation/11_controller_datapath_timing.png" alt="Ảnh chụp GTKWave thể hiện MODE, FSM, UP và thanh ghi giờ" loading="lazy"></button>
+            <figcaption><b>Controller → Datapath</b><span>Ảnh chụp GTKWave từ VCD testbench.</span></figcaption>
+          </figure>
+          <figure class="evidence-card">
+            <button type="button" class="image-button" data-image="../doc/simulation/03_day_rollover.png" data-caption="Chuyển thời gian 23:59:59 sang 00:00:00"><img src="../doc/simulation/03_day_rollover.png" alt="Ảnh chụp GTKWave ở mốc chuyển ngày" loading="lazy"></button>
+            <figcaption><b>Chuyển ngày</b><span>Waveform từ kịch bản rollover của testbench.</span></figcaption>
+          </figure>
+          <figure class="evidence-card">
+            <button type="button" class="image-button" data-image="../doc/physical/09_gds_overview.png" data-caption="Toàn cảnh GDSII của ASIC core"><img src="../doc/physical/09_gds_overview.png" alt="Layout GDSII của ASIC core được render bằng KLayout" loading="lazy"></button>
+            <figcaption><b>Layout GDSII</b><span>Ảnh render từ GDSII cuối bằng KLayout.</span></figcaption>
+          </figure>
+        </div>
+        <div class="evidence-note"><p><b>Phạm vi:</b> kết quả thiết kế vật lý ở mức ASIC core với PDK SKY130A. Trang tương tác ở trên là mô hình chức năng để thuyết trình; bằng chứng RTL và layout nằm trong các ảnh, báo cáo và tệp gốc của dự án.</p><a href="../openlane/reports/final_metrics.md">Xem số liệu run 07</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer page-width"><span>Digital Clock · RTL → GDSII</span><span>Trình diễn offline · Dữ liệu nguồn trong thư mục dự án</span></footer>
+
+  <dialog id="image-dialog" class="image-dialog" aria-label="Xem ảnh bằng chứng">
+    <div class="dialog-heading"><span id="dialog-caption"></span><button type="button" id="close-dialog" aria-label="Đóng ảnh">Đóng ✕</button></div>
+    <img id="dialog-image" alt="">
+  </dialog>
+</body>
+</html>

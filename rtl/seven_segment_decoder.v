@@ -1,35 +1,5 @@
 `timescale 1ns/1ps
 
-// =============================================================================
-// Module  : seven_segment_decoder
-// Project : 24-Hour Digital Clock with Alarm
-// Author  : IC Design Project
-// Description:
-//   Pure combinational decoder. Converts a 4-bit BCD digit (0–9) into a
-//   7-segment display code.
-//
-//   Segment mapping (active-LOW for common-anode display):
-//
-//       aaa
-//      f   b
-//      f   b
-//       ggg
-//      e   c
-//      e   c
-//       ddd
-//
-//   seg[6:0] = {a, b, c, d, e, f, g}
-//   Segments are active-LOW:  0 = segment ON, 1 = segment OFF
-//
-//   Digits above 9 produce all-segments-off (blank).
-//
-// Inputs:
-//   digit [3:0] : BCD value (0–9)
-//
-// Outputs:
-//   seg [6:0] : 7-segment code, active-low
-// =============================================================================
-
 module seven_segment_decoder (
     input  wire [3:0] digit,
     output reg  [6:0] seg

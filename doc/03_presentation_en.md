@@ -1,5 +1,9 @@
 # Defense Presentation — English Content
 
+> Historical slides for the four-digit design/run 07. See
+> [the current RTL update](06_bo_dem_co_gio.md) before preparing slides
+> for the current design.
+
 ## Slide 1 — Title
 
 - Design, Simulation and Core-Level ASIC Implementation of a 24-Hour Digital Clock and Alarm Controller

@@ -1,5 +1,10 @@
 # RTL-to-GDSII với OpenLane và SKY130
 
+> Số liệu trong tài liệu này thuộc phiên bản 4 chữ số/run 07. Đối với RTL
+> 6 chữ số ngày 2026-12-10 và bản có giờ ở hai bộ đếm ngày 2026-12-12,
+> xem [bản cập nhật](06_bo_dem_co_gio.md)
+> và [trạng thái run mới](../openlane/PROGRESS.md).
+
 ## 1. Tổng quan
 
 Luồng physical design đưa RTL Verilog-2001 của Digital Clock qua lint, Yosys

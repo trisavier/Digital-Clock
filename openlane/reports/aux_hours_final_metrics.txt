@@ -1,0 +1,44 @@
+Run: /home/minhtri/Digital_Clock_2.0/test/Digital-Clock/openlane/runs/RUN_2026.12.12_aux_hours_07
+flow_status:                         flow completed
+total_runtime:                       0h1m47s0ms
+DIEAREA_mm^2:                        0.05041418442500001
+CellPer_mm^2:                        34375.24616862826
+OpenDP_Util:                         36.44
+synth_cell_count:                    1473
+NonPhysCells:                        1733
+TotalCells:                          5552
+DecapCells:                          2345
+WelltapCells:                        624
+DiodeCells:                          0
+FillCells:                           850
+CoreArea_um^2:                       42981.2224
+wire_length:                         35649
+tritonRoute_violations:              0
+Magic_violations:                    0
+klayout_violations:                  0
+lvs_total_errors:                    0
+pin_antenna_violations:              0
+net_antenna_violations:              0
+wns:                                 0.0
+tns:                                 0.0
+critical_path_ns:                    6.42
+suggested_clock_period:              20.0
+suggested_clock_frequency:           50.0
+CLOCK_PERIOD:                        20.0
+FP_CORE_UTIL:                        35
+PL_TARGET_DENSITY:                   0.4
+STD_CELL_LIBRARY:                    sky130_fd_sc_hd
+
+Mapped logic cells (source: 1-synthesis.AREA_0.stat.rpt)
+mapped_cells:                        1473
+flip_flops:                          260
+combinational_cells:                 1213
+buffers:                             198
+inverters:                           34
+mapped_cell_area_um^2:               15170.800000
+
+Typical-corner power (source: 29-rcx_sta.power.rpt, unit: W)
+internal_power_W:                    1.29e-03
+switching_power_W:                   3.83e-04
+leakage_power_W:                     1.22e-08
+total_power_W:                       1.67e-03

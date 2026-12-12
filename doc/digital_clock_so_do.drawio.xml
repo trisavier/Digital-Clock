@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T00:00:00.000Z" agent="Codex" version="24.7.17" type="device" compressed="false">
+  <diagram id="block-diagram" name="Hình 2.1 - Sơ đồ khối">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="&lt;b&gt;SƠ ĐỒ KHỐI HỆ THỐNG ĐỒNG HỒ SỐ 24 GIỜ&lt;/b&gt;&lt;br&gt;Luồng tín hiệu chính từ đầu vào đến đầu ra" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="1000" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="zoneInput" value="&lt;b&gt;1. ĐẦU VÀO&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=12;fillColor=#F3E5F5;fillOpacity=45;strokeColor=#9673A6;strokeWidth=2;dashed=1;fontSize=15;fontColor=#5E3568;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="100" width="200" height="660" as="geometry"/>
+        </mxCell>
+        <mxCell id="zonePrep" value="&lt;b&gt;2. TIỀN XỬ LÝ&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=12;fillColor=#E3F2FD;fillOpacity=45;strokeColor=#6C8EBF;strokeWidth=2;dashed=1;fontSize=15;fontColor=#315A8A;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="260" y="100" width="230" height="660" as="geometry"/>
+        </mxCell>
+        <mxCell id="zoneCore" value="&lt;b&gt;3. ĐIỀU KHIỂN VÀ CÁC KHỐI CHỨC NĂNG&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=12;fillColor=#F1F8E9;fillOpacity=45;strokeColor=#82B366;strokeWidth=2;dashed=1;fontSize=15;fontColor=#4E7A3C;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="520" y="100" width="670" height="660" as="geometry"/>
+        </mxCell>
+        <mxCell id="zoneOutput" value="&lt;b&gt;4. ĐẦU RA VÀ HIỂN THỊ&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=12;fillColor=#FFF8E1;fillOpacity=45;strokeColor=#D6B656;strokeWidth=2;dashed=1;fontSize=15;fontColor=#8A6D1F;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="100" width="350" height="660" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="clockInput" value="&lt;b&gt;Clock và reset&lt;/b&gt;&lt;br&gt;clk = 50 MHz&lt;br&gt;reset_n" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="50" y="170" width="160" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="buttons" value="&lt;b&gt;Năm nút điều khiển&lt;/b&gt;&lt;br&gt;MODE • NEXT • UP&lt;br&gt;STOP • ALARM ENABLE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="50" y="400" width="160" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="tick" value="&lt;b&gt;tick_generator&lt;/b&gt;&lt;br&gt;Tạo clock-enable&lt;br&gt;tick_1hz • scan_tick" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="280" y="170" width="190" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="conditioner" value="&lt;b&gt;button_conditioner ×5&lt;/b&gt;&lt;br&gt;Đồng bộ 2 FF&lt;br&gt;Chống dội • Phát hiện cạnh" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="280" y="395" width="190" height="110" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fsm" value="&lt;b&gt;control_fsm&lt;/b&gt;&lt;br&gt;FSM 8 trạng thái&lt;br&gt;count_en • inc_* • mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="550" y="170" width="210" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="stopArb" value="&lt;b&gt;Phân xử STOP&lt;/b&gt;&lt;br&gt;Ưu tiên alarm/timer_done&lt;br&gt;Countdown hoặc stopwatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="550" y="395" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="timeCounter" value="&lt;b&gt;time_counter&lt;/b&gt;&lt;br&gt;Đồng hồ 24 giờ&lt;br&gt;HH:MM:SS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="810" y="165" width="165" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="alarmReg" value="&lt;b&gt;alarm_register&lt;/b&gt;&lt;br&gt;Báo thức HH:MM&lt;br&gt;alarm_en" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="995" y="165" width="165" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="countdown" value="&lt;b&gt;countdown_timer&lt;/b&gt;&lt;br&gt;Đếm ngược MM:SS&lt;br&gt;timer_done" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="810" y="330" width="165" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="stopwatch" value="&lt;b&gt;stopwatch&lt;/b&gt;&lt;br&gt;Bấm giờ MM:SS&lt;br&gt;Start/Pause • Reset" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="995" y="330" width="165" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="alarmCtrl" value="&lt;b&gt;alarm_controller&lt;/b&gt;&lt;br&gt;So sánh thời gian • Timeout 60 s • Suppression" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="810" y="500" width="350" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataBus" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#82B366;strokeColor=#4E7A3C;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="145" width="12" height="550" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataBusLabel" value="&lt;b&gt;BUS DỮ LIỆU HIỂN THỊ&lt;/b&gt;&lt;br&gt;HH:MM / MM:SS và mode" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=12;fontColor=#4E7A3C;" vertex="1" parent="1">
+          <mxGeometry x="965" y="700" width="210" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="alarmOut" value="&lt;b&gt;alarm_out&lt;/b&gt;&lt;br&gt;alarm_ringing OR timer_done" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="165" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="alarmLed" value="&lt;b&gt;alarm_enabled_led&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="265" width="300" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="displayMux" value="&lt;b&gt;Display MUX&lt;/b&gt;&lt;br&gt;Chọn dữ liệu theo mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="365" width="300" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="displayDriver" value="&lt;b&gt;display_driver&lt;/b&gt;&lt;br&gt;+ seven_segment_decoder&lt;br&gt;Quét bốn chữ số bằng scan_tick" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="485" width="300" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="displayOut" value="&lt;b&gt;LED 7 đoạn bốn chữ số&lt;/b&gt;&lt;br&gt;seg[6:0] • an[3:0] • dp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="625" width="300" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="note" value="&lt;b&gt;Ghi chú:&lt;/b&gt; tick_1hz được phân phối đến các bộ đếm và alarm_controller; scan_tick đến display_driver. Màu vàng: điều khiển; xanh lá: dữ liệu; đỏ: cảnh báo." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;dashed=1;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="260" y="800" width="960" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" value="clk, reset_n" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;" edge="1" parent="1" source="clockInput" target="tick"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="nút thô" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;" edge="1" parent="1" source="buttons" target="conditioner"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="MODE, NEXT, UP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="conditioner" target="fsm"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="510" y="450"/><mxPoint x="510" y="215"/></Array></mxGeometry></mxCell>
+        <mxCell id="e4" value="STOP, UP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D79B00;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="conditioner" target="stopArb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="count_en, inc_*, mode" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="fsm" target="timeCounter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="inc_alarm_*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="fsm" target="alarmReg"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="785" y="215"/><mxPoint x="785" y="140"/><mxPoint x="1078" y="140"/></Array></mxGeometry></mxCell>
+        <mxCell id="e7" value="start/pause/ack" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D79B00;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="stopArb" target="countdown"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="start/pause/reset" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D79B00;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="stopArb" target="stopwatch"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="785" y="445"/><mxPoint x="785" y="465"/><mxPoint x="1078" y="465"/></Array></mxGeometry></mxCell>
+        <mxCell id="e9" value="tick_1hz" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="tick" target="timeCounter"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="500" y="215"/><mxPoint x="500" y="120"/><mxPoint x="893" y="120"/></Array></mxGeometry></mxCell>
+        <mxCell id="e10" value="tick_1hz" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="tick" target="countdown"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="500" y="215"/><mxPoint x="500" y="290"/><mxPoint x="893" y="290"/></Array></mxGeometry></mxCell>
+        <mxCell id="e11" value="HH:MM:SS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="timeCounter" target="alarmCtrl"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" value="alarm HH:MM, en" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="alarmReg" target="alarmCtrl"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" value="alarm_ringing" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#B85450;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="alarmCtrl" target="alarmOut"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1180" y="540"/><mxPoint x="1180" y="200"/></Array></mxGeometry></mxCell>
+        <mxCell id="e14" value="timer_done" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#B85450;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="countdown" target="alarmOut"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="985" y="375"/><mxPoint x="985" y="280"/><mxPoint x="1200" y="280"/><mxPoint x="1200" y="200"/></Array></mxGeometry></mxCell>
+        <mxCell id="e15" value="alarm_en" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="alarmReg" target="alarmLed"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e16" value="HH:MM" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="timeCounter" target="dataBus"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="985" y="208"/><mxPoint x="985" y="130"/><mxPoint x="1176" y="130"/></Array></mxGeometry></mxCell>
+        <mxCell id="e17" value="HH:MM" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="alarmReg" target="dataBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e18" value="MM:SS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="countdown" target="dataBus"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="985" y="375"/><mxPoint x="985" y="455"/><mxPoint x="1176" y="455"/></Array></mxGeometry></mxCell>
+        <mxCell id="e19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;" edge="1" parent="1" source="stopwatch" target="dataBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e20" value="dữ liệu + mode" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=3;fontSize=11;" edge="1" parent="1" source="dataBus" target="displayMux"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e21" value="BCD digits" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="displayMux" target="displayDriver"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e22" value="seg, an, dp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="displayDriver" target="displayOut"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- A white cover hides the detailed wiring version retained underneath. -->
+        <mxCell id="cleanCover" value="" style="whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="0" y="0" width="1600" height="1000" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cTitle" value="&lt;b&gt;SƠ ĐỒ KHỐI HỆ THỐNG ĐỒNG HỒ SỐ 24 GIỜ&lt;/b&gt;&lt;br&gt;Kiến trúc mức hệ thống của digital_clock_top" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=23;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="300" y="35" width="1000" height="65" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cInput" value="&lt;b&gt;1. ĐẦU VÀO&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Clock và reset&lt;/b&gt;&lt;br&gt;clk = 50 MHz&lt;br&gt;reset_n&lt;br&gt;&lt;br&gt;&lt;b&gt;Năm nút nhấn&lt;/b&gt;&lt;br&gt;MODE • NEXT • UP&lt;br&gt;STOP • ALARM ENABLE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;verticalAlign=top;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="40" y="290" width="210" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="cPrep" value="&lt;b&gt;2. TIỀN XỬ LÝ&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;tick_generator&lt;/b&gt;&lt;br&gt;tick_1hz • scan_tick&lt;br&gt;&lt;br&gt;&lt;b&gt;button_conditioner ×5&lt;/b&gt;&lt;br&gt;Đồng bộ hai FF&lt;br&gt;Chống dội&lt;br&gt;Phát hiện cạnh" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;verticalAlign=top;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="300" y="290" width="230" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="cControl" value="&lt;b&gt;3. ĐIỀU KHIỂN&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;control_fsm&lt;/b&gt;&lt;br&gt;FSM tám trạng thái&lt;br&gt;mode • count_en • inc_*&lt;br&gt;&lt;br&gt;&lt;b&gt;Phân xử STOP&lt;/b&gt;&lt;br&gt;Ưu tiên báo thức&lt;br&gt;và timer_done" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=14;verticalAlign=top;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="580" y="290" width="230" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="cCore" value="&lt;b&gt;4. CÁC KHỐI CHỨC NĂNG&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;time_counter&lt;/b&gt; — Đồng hồ HH:MM:SS&lt;br&gt;&lt;br&gt;&lt;b&gt;alarm_register&lt;/b&gt; — Báo thức HH:MM&lt;br&gt;&lt;br&gt;&lt;b&gt;countdown_timer&lt;/b&gt; — Đếm ngược MM:SS&lt;br&gt;&lt;br&gt;&lt;b&gt;stopwatch&lt;/b&gt; — Bấm giờ MM:SS&lt;br&gt;&lt;br&gt;&lt;b&gt;alarm_controller&lt;/b&gt; — Kích hoạt, timeout và suppression" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;verticalAlign=top;align=left;spacingTop=16;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="860" y="250" width="340" height="350" as="geometry"/>
+        </mxCell>
+        <mxCell id="cOutput" value="&lt;b&gt;5. HIỂN THỊ VÀ ĐẦU RA&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Display MUX&lt;/b&gt;&lt;br&gt;Chọn dữ liệu theo mode&lt;br&gt;&lt;br&gt;&lt;b&gt;display_driver&lt;/b&gt;&lt;br&gt;&lt;b&gt;seven_segment_decoder&lt;/b&gt;&lt;br&gt;&lt;br&gt;seg[6:0] • an[3:0] • dp&lt;br&gt;alarm_out&lt;br&gt;alarm_enabled_led" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE8B2;strokeColor=#D6B656;strokeWidth=2;fontSize=14;verticalAlign=top;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="275" width="300" height="300" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ce1" value="clk và nút thô" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#4B5563;strokeWidth=3;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cInput" target="cPrep">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ce2" value="xung nút đã xử lý" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=3;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cPrep" target="cControl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ce3" value="tín hiệu điều khiển" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=3;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cControl" target="cCore">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ce4" value="dữ liệu hiển thị&lt;br&gt;và trạng thái cảnh báo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=3;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cCore" target="cOutput">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ce5" value="tick_1hz" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=3;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cPrep" target="cCore">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="545" y="200"/><mxPoint x="1030" y="200"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ce6" value="scan_tick" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=3;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cPrep" target="cOutput">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="545" y="145"/><mxPoint x="1400" y="145"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ce7" value="alarm_ringing, timer_done" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#D79B00;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cCore" target="cControl">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1030" y="650"/><mxPoint x="695" y="650"/></Array></mxGeometry>
+        </mxCell>
+
+        <mxCell id="cNote" value="&lt;b&gt;Quy ước:&lt;/b&gt; xanh dương = clock-enable; vàng = điều khiển; xanh lá = dữ liệu/trạng thái; nét đứt = phản hồi. reset_n được phân phối đến toàn hệ thống; các module RTL hoạt động song song trong một miền clock." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;dashed=1;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="735" width="900" height="65" as="geometry"/>
+        </mxCell>
+
+        <!-- Detailed, bus-routed report version. -->
+        <mxCell id="detailCover" value="" style="whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="0" y="0" width="1600" height="1000" as="geometry"/>
+        </mxCell>
+        <mxCell id="dTitle" value="&lt;b&gt;SƠ ĐỒ KHỐI HỆ THỐNG ĐỒNG HỒ SỐ 24 GIỜ&lt;/b&gt;&lt;br&gt;Báo thức • Bộ đếm ngược • Đồng hồ bấm giờ • LED 7 đoạn" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="1000" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dControllerTag" value="&lt;b&gt;CONTROLLER&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontColor=#8A6D1F;" vertex="1" parent="1">
+          <mxGeometry x="510" y="242" width="205" height="25" as="geometry"/>
+        </mxCell>
+        <mxCell id="dDatapathTag" value="&lt;b&gt;DATAPATH&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontColor=#4E7A3C;" vertex="1" parent="1">
+          <mxGeometry x="800" y="118" width="225" height="25" as="geometry"/>
+        </mxCell>
+        <mxCell id="dOutputTag" value="&lt;b&gt;CẢNH BÁO VÀ HIỂN THỊ&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=13;fontColor=#5E3568;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="135" width="220" height="25" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="dTickBus" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6C8EBF;strokeColor=#315A8A;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="105" width="840" height="10" as="geometry"/>
+        </mxCell>
+        <mxCell id="dTickLabel" value="&lt;b&gt;BUS CLOCK-ENABLE&lt;/b&gt; — tick_1hz / scan_tick" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=12;fontColor=#315A8A;" vertex="1" parent="1">
+          <mxGeometry x="690" y="72" width="450" height="25" as="geometry"/>
+        </mxCell>
+        <mxCell id="dCtrlBus" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D6B656;strokeColor=#8A6D1F;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="755" y="145" width="10" height="465" as="geometry"/>
+        </mxCell>
+        <mxCell id="dCtrlLabel" value="&lt;b&gt;BUS ĐIỀU KHIỂN&lt;/b&gt;&lt;br&gt;mode • count_en • inc_*&lt;br&gt;start/pause/reset" style="text;html=1;strokeColor=none;fillColor=none;align=right;fontSize=11;fontColor=#8A6D1F;" vertex="1" parent="1">
+          <mxGeometry x="600" y="605" width="155" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="dDataBus" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#82B366;strokeColor=#4E7A3C;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="145" width="10" height="465" as="geometry"/>
+        </mxCell>
+        <mxCell id="dDataLabel" value="&lt;b&gt;BUS DỮ LIỆU&lt;/b&gt;&lt;br&gt;HH:MM:SS / MM:SS" style="text;html=1;strokeColor=none;fillColor=none;align=right;fontSize=11;fontColor=#4E7A3C;" vertex="1" parent="1">
+          <mxGeometry x="915" y="610" width="145" height="42" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="dClock" value="&lt;b&gt;Clock và reset&lt;/b&gt;&lt;br&gt;clk = 50 MHz&lt;br&gt;reset_n" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="150" width="180" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="dButtons" value="&lt;b&gt;Năm nút điều khiển&lt;/b&gt;&lt;br&gt;MODE • NEXT • UP&lt;br&gt;STOP • ALARM ENABLE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="390" width="180" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="dTick" value="&lt;b&gt;tick_generator&lt;/b&gt;&lt;br&gt;Tạo tick_1hz&lt;br&gt;và scan_tick" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="260" y="145" width="200" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="dConditioner" value="&lt;b&gt;button_conditioner ×5&lt;/b&gt;&lt;br&gt;Đồng bộ hai FF&lt;br&gt;Chống dội • Phát hiện cạnh" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="260" y="385" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="dFsm" value="&lt;b&gt;control_fsm&lt;/b&gt;&lt;br&gt;FSM tám trạng thái&lt;br&gt;MODE • NEXT • UP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="510" y="275" width="205" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="dStopArb" value="&lt;b&gt;Phân xử STOP&lt;/b&gt;&lt;br&gt;Ưu tiên alarm/timer_done&lt;br&gt;Countdown hoặc stopwatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="510" y="440" width="205" height="105" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="dTime" value="&lt;b&gt;time_counter&lt;/b&gt;&lt;br&gt;Đồng hồ 24 giờ&lt;br&gt;HH:MM:SS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="800" y="145" width="225" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="dAlarmReg" value="&lt;b&gt;alarm_register&lt;/b&gt;&lt;br&gt;Thời gian báo thức HH:MM&lt;br&gt;alarm_en" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="800" y="260" width="225" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="dCountdown" value="&lt;b&gt;countdown_timer&lt;/b&gt;&lt;br&gt;Bộ đếm ngược MM:SS&lt;br&gt;timer_running • timer_done" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="800" y="375" width="225" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="dStopwatch" value="&lt;b&gt;stopwatch&lt;/b&gt;&lt;br&gt;Đồng hồ bấm giờ MM:SS&lt;br&gt;Start/Pause • Reset" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="800" y="495" width="225" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="dAlarmCtrl" value="&lt;b&gt;alarm_controller (Controller)&lt;/b&gt;&lt;br&gt;So sánh thời gian&lt;br&gt;Timeout 60 s • Suppression" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=2;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="165" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="dDisplayMux" value="&lt;b&gt;Display MUX&lt;/b&gt;&lt;br&gt;Chọn HH:MM hoặc MM:SS&lt;br&gt;theo mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="375" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="dDisplayDriver" value="&lt;b&gt;display_driver&lt;/b&gt;&lt;br&gt;+ seven_segment_decoder&lt;br&gt;Quét bốn chữ số" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="510" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="dAlarmOut" value="&lt;b&gt;alarm_out&lt;/b&gt;&lt;br&gt;alarm_ringing OR timer_done" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="175" width="180" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="dAlarmLed" value="&lt;b&gt;alarm_enabled_led&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="285" width="180" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="dDisplayOut" value="&lt;b&gt;LED 7 đoạn bốn chữ số&lt;/b&gt;&lt;br&gt;seg[6:0] • an[3:0] • dp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="520" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="de1" value="clk" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dClock" target="dTick"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de2" value="nút thô" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dButtons" target="dConditioner"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de3" value="clock-enable" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=3;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dTick" target="dTickBus"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="480" y="193"/><mxPoint x="480" y="110"/></Array></mxGeometry></mxCell>
+        <mxCell id="de4" value="xung MODE/NEXT/UP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dConditioner" target="dFsm"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="485" y="440"/><mxPoint x="485" y="323"/></Array></mxGeometry></mxCell>
+        <mxCell id="de5" value="STOP/UP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D79B00;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dConditioner" target="dStopArb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=3;" edge="1" parent="1" source="dFsm" target="dCtrlBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D79B00;strokeWidth=3;" edge="1" parent="1" source="dStopArb" target="dCtrlBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;" edge="1" parent="1" source="dCtrlBus" target="dTime"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;" edge="1" parent="1" source="dCtrlBus" target="dAlarmReg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;" edge="1" parent="1" source="dCtrlBus" target="dCountdown"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;" edge="1" parent="1" source="dCtrlBus" target="dStopwatch"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;" edge="1" parent="1" source="dTime" target="dDataBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;" edge="1" parent="1" source="dAlarmReg" target="dDataBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;" edge="1" parent="1" source="dCountdown" target="dDataBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=2;" edge="1" parent="1" source="dStopwatch" target="dDataBus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de16" value="thời gian + báo thức" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dDataBus" target="dAlarmCtrl"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de17" value="dữ liệu + mode" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82B366;strokeWidth=3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dDataBus" target="dDisplayMux"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de18" value="BCD digits" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dDisplayMux" target="dDisplayDriver"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de19" value="seg, an, dp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dDisplayDriver" target="dDisplayOut"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de20" value="alarm_ringing" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#B85450;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dAlarmCtrl" target="dAlarmOut"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de21" value="timer_done" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#B85450;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dCountdown" target="dAlarmOut"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1045" y="420"/><mxPoint x="1045" y="735"/><mxPoint x="1370" y="735"/><mxPoint x="1370" y="213"/></Array></mxGeometry></mxCell>
+        <mxCell id="de22" value="alarm_en" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dAlarmReg" target="dAlarmLed"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1045" y="303"/><mxPoint x="1045" y="660"/><mxPoint x="1360" y="660"/><mxPoint x="1360" y="313"/></Array></mxGeometry></mxCell>
+        <mxCell id="de23" value="scan_tick" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dTickBus" target="dDisplayDriver"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1350" y="110"/><mxPoint x="1350" y="560"/></Array></mxGeometry></mxCell>
+        <mxCell id="de24" value="alarm_ringing / timer_done" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#D79B00;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dAlarmCtrl" target="dCtrlBus"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1090" y="215"/><mxPoint x="1090" y="685"/><mxPoint x="760" y="685"/></Array></mxGeometry></mxCell>
+        <mxCell id="de25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=2;" edge="1" parent="1" source="dTickBus" target="dTime"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=2;" edge="1" parent="1" source="dTickBus" target="dCountdown"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="785" y="110"/><mxPoint x="785" y="420"/></Array></mxGeometry></mxCell>
+        <mxCell id="de27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=2;" edge="1" parent="1" source="dTickBus" target="dStopwatch"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1045" y="110"/><mxPoint x="1045" y="540"/></Array></mxGeometry></mxCell>
+        <mxCell id="de28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;strokeWidth=2;" edge="1" parent="1" source="dTickBus" target="dAlarmCtrl"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="de29" value="ALARM ENABLE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;strokeWidth=2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dConditioner" target="dCtrlBus"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="485" y="440"/><mxPoint x="485" y="575"/><mxPoint x="760" y="575"/></Array></mxGeometry></mxCell>
+
+        <mxCell id="dNote" value="&lt;b&gt;Quy ước:&lt;/b&gt; xanh dương = clock-enable; vàng = điều khiển; xanh lá = dữ liệu; đỏ = cảnh báo; nét đứt = phản hồi. reset_n được phân phối đến tất cả các khối tuần tự." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;dashed=1;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="770" width="1000" height="55" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="flowchart" name="Hình 2.2 - Lưu đồ hoạt động">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="f0"/>
+        <mxCell id="f1" parent="f0"/>
+
+        <mxCell id="fTitle" value="&lt;b&gt;LƯU ĐỒ HOẠT ĐỘNG TỔNG THỂ&lt;/b&gt;&lt;br&gt;Hệ thống đồng hồ số 24 giờ" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#1F2937;" vertex="1" parent="f1">
+          <mxGeometry x="200" y="20" width="800" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fStart" value="Bắt đầu / Cấp nguồn" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=15;fontStyle=1;" vertex="1" parent="f1">
+          <mxGeometry x="455" y="100" width="290" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fClock" value="Chờ cạnh lên của clk" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=15;" vertex="1" parent="f1">
+          <mxGeometry x="455" y="200" width="290" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="fReset" value="reset_n = 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=15;fontStyle=1;" vertex="1" parent="f1">
+          <mxGeometry x="490" y="310" width="220" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="fInit" value="&lt;b&gt;Khởi tạo hệ thống&lt;/b&gt;&lt;br&gt;• Thời gian và báo thức&lt;br&gt;• Countdown và stopwatch&lt;br&gt;• FSM = NORMAL_MODE&lt;br&gt;• Xóa các cờ cảnh báo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=2;fontSize=14;align=left;spacingLeft=12;" vertex="1" parent="f1">
+          <mxGeometry x="805" y="295" width="280" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="fButtons" value="Đồng bộ hai FF, chống dội và tạo xung một chu kỳ cho năm nút nhấn" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="f1">
+          <mxGeometry x="420" y="470" width="360" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="fFsm" value="&lt;b&gt;Xử lý FSM và nút điều khiển&lt;/b&gt;&lt;br&gt;MODE đổi nhóm chế độ • NEXT chọn trường&lt;br&gt;UP tăng giá trị • ALARM ENABLE bật/tắt báo thức" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=14;" vertex="1" parent="f1">
+          <mxGeometry x="385" y="585" width="430" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="fStop" value="&lt;b&gt;Phân xử nút STOP theo ưu tiên&lt;/b&gt;&lt;br&gt;1. Dừng báo thức đang kêu&lt;br&gt;2. Xác nhận timer_done&lt;br&gt;3. Start/Pause countdown hoặc stopwatch theo mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=2;fontSize=14;align=left;spacingLeft=12;" vertex="1" parent="f1">
+          <mxGeometry x="385" y="715" width="430" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="fTick" value="Có tick_1hz?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=15;fontStyle=1;" vertex="1" parent="f1">
+          <mxGeometry x="490" y="865" width="220" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="fUpdate" value="&lt;b&gt;Cập nhật các khối đang được phép chạy&lt;/b&gt;&lt;br&gt;• Đồng hồ HH:MM:SS&lt;br&gt;• Countdown MM:SS&lt;br&gt;• Stopwatch MM:SS&lt;br&gt;• Bộ đếm thời gian báo thức" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=14;align=left;spacingLeft=12;" vertex="1" parent="f1">
+          <mxGeometry x="805" y="855" width="280" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="fAlarmCheck" value="&lt;b&gt;Kiểm tra điều kiện cảnh báo&lt;/b&gt;&lt;br&gt;Alarm: alarm_en, khớp HH:MM, ss = 0 và không suppression&lt;br&gt;Countdown: timer_done = 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=2;fontSize=14;" vertex="1" parent="f1">
+          <mxGeometry x="385" y="1020" width="430" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="fAlarmOut" value="Tạo đầu ra cảnh báo:&lt;br&gt;&lt;b&gt;alarm_out = alarm_ringing OR timer_done&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=2;fontSize=14;" vertex="1" parent="f1">
+          <mxGeometry x="400" y="1160" width="400" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="fMux" value="Chọn dữ liệu hiển thị theo mode:&lt;br&gt;giờ hiện tại / báo thức / countdown / stopwatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=14;" vertex="1" parent="f1">
+          <mxGeometry x="385" y="1275" width="430" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="fDisplay" value="Giải mã BCD, quét bốn chữ số và cập nhật seg, an, dp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=14;" vertex="1" parent="f1">
+          <mxGeometry x="385" y="1395" width="430" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="fLoop" value="Chu kỳ tiếp theo" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=2;fontSize=15;fontStyle=1;" vertex="1" parent="f1">
+          <mxGeometry x="455" y="1510" width="290" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fNote" value="&lt;b&gt;Lưu ý:&lt;/b&gt; Lưu đồ dùng để thuyết minh luồng xử lý theo một chu kỳ clock. Trong RTL, các module đồng bộ hoạt động song song và trao đổi tín hiệu với nhau." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;dashed=1;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="f1">
+          <mxGeometry x="250" y="1610" width="700" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fe1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fStart" target="fClock">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fClock" target="fReset">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe3" value="Có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;" edge="1" parent="f1" source="fReset" target="fInit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe4" value="Không" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;" edge="1" parent="f1" source="fReset" target="fButtons">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fInit" target="fAlarmCheck">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1110" y="363"/><mxPoint x="1110" y="1070"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="fe6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fButtons" target="fFsm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fFsm" target="fStop">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fStop" target="fTick">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe9" value="Có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;" edge="1" parent="f1" source="fTick" target="fUpdate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe10" value="Không" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;" edge="1" parent="f1" source="fTick" target="fAlarmCheck">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fUpdate" target="fAlarmCheck">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="945" y="1000"/><mxPoint x="945" y="1070"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="fe12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fAlarmCheck" target="fAlarmOut">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fAlarmOut" target="fMux">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fMux" target="fDisplay">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="f1" source="fDisplay" target="fLoop">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe16" value="Lặp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;" edge="1" parent="f1" source="fLoop" target="fClock">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="170" y="1540"/><mxPoint x="170" y="233"/></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

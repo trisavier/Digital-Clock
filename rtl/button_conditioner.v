@@ -1,32 +1,5 @@
 `timescale 1ns/1ps
 
-// =============================================================================
-// Module  : button_conditioner
-// Project : 24-Hour Digital Clock with Alarm
-// Author  : IC Design Project
-// Description:
-//   Conditions a raw button input for reliable use in synchronous digital logic.
-//   Three stages:
-//     1. Two-flip-flop synchronizer   : eliminates metastability
-//     2. Debounce counter             : ignores glitches shorter than DEBOUNCE_MS
-//     3. Rising-edge detector         : outputs a single-cycle pulse on press
-//
-//   Setting DEBOUNCE_MS = 0 skips the debounce stage entirely (useful in
-//   simulation where real-time debounce periods would be impractical).
-//
-// Parameters:
-//   CLK_FREQ_HZ  : System clock frequency in Hz
-//   DEBOUNCE_MS  : Debounce window in milliseconds (0 = bypass debounce)
-//
-// Inputs:
-//   clk     : System clock
-//   reset_n : Active-low synchronous reset
-//   btn_in  : Raw button input (active-high)
-//
-// Outputs:
-//   btn_pulse : Single-cycle pulse on rising edge of debounced button
-// =============================================================================
-
 module button_conditioner #(
     parameter CLK_FREQ_HZ = 50_000_000,
     parameter DEBOUNCE_MS = 20

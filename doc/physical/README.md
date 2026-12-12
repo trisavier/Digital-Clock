@@ -1,5 +1,8 @@
 # Physical-design evidence
 
+> Bộ ảnh này thuộc phiên bản 4 chữ số/run 07. RTL 6 chữ số và run mới được
+> theo dõi tại [bản cập nhật](../05_hien_thi_6_chu_so.md).
+
 Các ảnh trong thư mục này được dựng từ run OpenLane chính thức
 `RUN_2026.10.01_stopwatch_07_final`, đã bao gồm countdown timer và stopwatch.
 Chúng là bản trực
@@ -19,8 +22,13 @@ thực tế; số liệu sign-off gốc vẫn nằm trong `openlane/runs/.../rep
 | `09_gds_overview.png` | GDS toàn cảnh | Final GDS, KLayout batch render |
 | `10_gds_zoom.png` | Standard cells, metal và via phóng to | Final GDS, KLayout batch render |
 
-Ảnh CTS tô nổi các instance `clkbuf` ở đúng tọa độ trong CTS DEF. Các đường
-mảnh từ cổng `clk` chỉ là guide để nhìn phân bố không gian, không được diễn giải
+Ảnh placement dùng DEF tại bước detailed placement và hiển thị 2.153
+components. Số này chưa gồm toàn bộ filler và các phần tử được thêm ở những
+bước sau, nên không được so trực tiếp với 5.163 phần tử trong final DEF.
+
+Ảnh CTS tô nổi 72 instance của cây clock có tên `clkbuf*` ở đúng tọa độ trong
+CTS DEF. Điểm gốc được lấy từ tọa độ chân `clk` trong chính tệp DEF. Các đường
+mảnh từ chân `clk` chỉ là guide để nhìn phân bố không gian, không được diễn giải
 là hình học route clock. Hình học route thật nằm trong ảnh routing và GDS.
 
 KLayout DRC bật FEOL, BEOL và off-grid bằng wrapper `sky130A_full.drc`; cùng

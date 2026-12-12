@@ -1,0 +1,20 @@
+
+71. Executing CHECK pass (checking for obvious problems).
+Checking module digital_clock_asic_top...
+Warning: Wire digital_clock_asic_top.\seg [6] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\seg [5] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\seg [4] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\seg [3] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\seg [2] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\seg [1] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\seg [0] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\dp is used but has no driver.
+Warning: Wire digital_clock_asic_top.\an [5] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\an [4] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\an [3] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\an [2] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\an [1] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\an [0] is used but has no driver.
+Warning: Wire digital_clock_asic_top.\alarm_out is used but has no driver.
+Warning: Wire digital_clock_asic_top.\alarm_enabled_led is used but has no driver.
+Found and reported 16 problems.

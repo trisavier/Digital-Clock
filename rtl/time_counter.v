@@ -1,39 +1,5 @@
 `timescale 1ns/1ps
 
-// =============================================================================
-// Module  : time_counter
-// Project : 24-Hour Digital Clock with Alarm
-// Author  : IC Design Project
-// Description:
-//   Maintains the current time as HH:MM:SS in 24-hour format.
-//
-//   Counting behaviour:
-//     - Seconds  : 00 → 59, then wraps to 00 and increments minutes
-//     - Minutes  : 00 → 59, then wraps to 00 and increments hours
-//     - Hours    : 00 → 23, then wraps to 00 (midnight rollover)
-//
-//   Manual adjustment (used in SET_TIME modes):
-//     - inc_hh : increment hours   by 1 (wraps 23 → 0)
-//     - inc_mm : increment minutes by 1 (wraps 59 → 0)
-//     Both ignore tick_1hz and do not advance seconds.
-//
-//   Clock pause:
-//     - When count_en is de-asserted, the counter freezes (used during SET modes).
-//
-// Inputs:
-//   clk      : System clock
-//   reset_n  : Active-low synchronous reset (→ 00:00:00)
-//   tick_1hz : 1-cycle enable pulse every 1 second
-//   count_en : Enable automatic counting (high in NORMAL_MODE)
-//   inc_hh   : Single-cycle pulse to increment hours manually
-//   inc_mm   : Single-cycle pulse to increment minutes manually
-//
-// Outputs:
-//   hh : Current hours   [4:0] (0–23)
-//   mm : Current minutes [5:0] (0–59)
-//   ss : Current seconds [5:0] (0–59)
-// =============================================================================
-
 module time_counter (
     input  wire       clk,
     input  wire       reset_n,

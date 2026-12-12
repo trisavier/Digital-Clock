@@ -7,6 +7,7 @@ build/
 *.fst
 *.lxt
 *.log
+__pycache__/
 
 # Vivado generated files
 .Xil/
@@ -27,6 +28,7 @@ output_files/
 
 # OpenLane generated artifacts (each run keeps its own unique tag)
 openlane/runs/
+openlane/backups/
 openlane/reports/*-flow.log
 
 # Editor and operating-system files

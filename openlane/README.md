@@ -1,5 +1,10 @@
 # OpenLane 1 / SKY130 RTL-to-GDSII flow
 
+> RTL hiện tại có 6 chữ số, cổng `an[5:0]` và giờ cho cả countdown/stopwatch.
+> Run chính thức: `RUN_2026.12.12_aux_hours_07`; xem [PROGRESS.md](PROGRESS.md)
+> và [số liệu mới](reports/aux_hours_final_metrics.txt).
+> Các số liệu/run 07 được giữ ở phần dưới làm hồ sơ phiên bản 4 chữ số.
+
 Thư mục này harden `digital_clock_asic_top` ở mức **core logic**. Kết quả chưa
 phải chip sẵn sàng tape-out vì chưa có pad ring, IO/ESD cells, package và nguồn
 clock/reset ngoài chip.
@@ -31,7 +36,7 @@ này chỉ dùng cú pháp OpenLane 1 `flow.tcl` và `config.json`.
   `DEBOUNCE_MS=20` trong wrapper.
 - Relative floorplan: target core utilization 35%, placement density 0.40.
 - CTS sink clustering size 4 để giữ clock fanout trong giới hạn 10.
-- Placement/global resizer dùng max-slew margin 50%; placement max-wire 90 µm.
+- Bản 6 chữ số dùng placement/global max-slew margin 30%; placement max-wire 90 µm.
 - Global signal routing bắt đầu từ `met2`; detailed routing được phép dùng
   `met1` để tiếp cận pin standard cell. Cặp cấu hình này loại antenna violation
   mà không cần chèn hàng trăm heuristic diode.
@@ -51,7 +56,7 @@ openlane/
 │   ├── verify_signoff.sh
 │   └── collect_metrics.sh
 ├── reports/                 # báo cáo tóm tắt được lưu trong Git
-└── runs/                    # artifact OpenLane, bị .gitignore bỏ qua
+└── runs/                    # các run trung gian bị bỏ qua; lưu kết quả cuối của run chính thức
 ```
 
 Để xem nhanh dự án đang làm tới đâu, mở [`PROGRESS.md`](PROGRESS.md) trước.
@@ -75,25 +80,36 @@ OPENLANE_IMAGE=ghcr.io/the-openroad-project/openlane:<tag> \
 ./openlane/scripts/run_flow.sh RUN_custom
 ```
 
+Có thể giới hạn tài nguyên Docker bằng `OPENLANE_MEMORY` (RAM) và
+`OPENLANE_MEMORY_SWAP` (tổng RAM + swap). Ví dụ máy 8 GiB:
+
+```bash
+OPENLANE_MEMORY=4g OPENLANE_MEMORY_SWAP=5g \
+./openlane/scripts/run_flow.sh RUN_custom_6digits
+```
+
 Sau khi OpenLane hoàn tất, script buộc cả bốn báo cáo STA phải có 0
 slew/fanout/cap violation và KLayout report phải có 0 item. Nếu một kiểm tra
 tái xuất hiện lỗi, lệnh trả exit code khác 0 thay vì chỉ dựa vào dòng
 `Flow complete`.
 
-Run được chọn làm bằng chứng cuối là `RUN_2026.10.01_stopwatch_07_final`. Các file chính:
+Run được chọn làm bằng chứng cuối cho RTL hiện tại là
+`RUN_2026.12.12_aux_hours_07`. Repository lưu thư mục `results/final/`,
+`reports/` và `logs/signoff/` của run này; các file tạm của flow được tạo lại
+khi chạy OpenLane. Các file chính:
 
-- Metrics: `runs/RUN_2026.10.01_stopwatch_07_final/reports/metrics.csv`
-- Manufacturability: `runs/RUN_2026.10.01_stopwatch_07_final/reports/manufacturability.rpt`
-- GDSII: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds`
-- DEF: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/def/digital_clock_asic_top.def`
-- LEF: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/lef/digital_clock_asic_top.lef`
-- Gate-level netlist: `runs/RUN_2026.10.01_stopwatch_07_final/results/final/verilog/gl/digital_clock_asic_top.v`
+- Metrics: `runs/RUN_2026.12.12_aux_hours_07/reports/metrics.csv`
+- Manufacturability: `runs/RUN_2026.12.12_aux_hours_07/reports/manufacturability.rpt`
+- GDSII: `runs/RUN_2026.12.12_aux_hours_07/results/final/gds/digital_clock_asic_top.gds`
+- DEF: `runs/RUN_2026.12.12_aux_hours_07/results/final/def/digital_clock_asic_top.def`
+- LEF: `runs/RUN_2026.12.12_aux_hours_07/results/final/lef/digital_clock_asic_top.lef`
+- Gate-level netlist: `runs/RUN_2026.12.12_aux_hours_07/results/final/verilog/gl/digital_clock_asic_top.v`
 - SPEF/SDF: dưới `results/final/spef/` và `results/final/sdf/`.
 
 Mở layout bằng KLayout trên WSL/Linux:
 
 ```bash
-klayout openlane/runs/RUN_2026.10.01_stopwatch_07_final/results/final/gds/digital_clock_asic_top.gds
+klayout openlane/runs/RUN_2026.12.12_aux_hours_07/results/final/gds/digital_clock_asic_top.gds
 ```
 
 ## Các lần tinh chỉnh và lỗi đã gặp

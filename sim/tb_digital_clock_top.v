@@ -1,47 +1,3 @@
-// =============================================================================
-// Module  : tb_digital_clock_top
-// Project : 24-Hour Digital Clock with Alarm
-// Author  : IC Design Project
-// Description:
-//   Self-checking testbench for digital_clock_top.
-//   Uses CLK_FREQ_HZ=100 so each simulated second = 100 clock cycles.
-//   DEBOUNCE_MS=0 bypasses the debounce stage.
-//
-//   Button press simulation:
-//     Buttons are directly assigned (no pass-by-reference task).
-//     Each press holds the button HIGH for 5 clock cycles, then releases.
-//     After release, 5 more cycles are waited for the pulse to propagate.
-//
-//   Test cases:
-//     TC1  : Reset behaviour
-//     TC2  : Automatic second counting
-//     TC3  : Second rollover 00:00:59 → 00:01:00
-//     TC4  : Minute rollover 00:59:59 → 01:00:00
-//     TC5  : Day rollover 23:59:59 → 00:00:00
-//     TC6  : Manual hour increment (SET_TIME_HOUR)
-//     TC7  : Manual minute increment (SET_TIME_MINUTE)
-//     TC8  : Alarm hour setting (SET_ALARM_HOUR)
-//     TC9  : Alarm minute setting (SET_ALARM_MINUTE)
-//     TC10 : Alarm enable toggle
-//     TC11 : Alarm does NOT fire when disabled
-//     TC12 : Alarm fires at correct time when enabled
-//     TC13 : btn_stop stops the ringing alarm
-//     TC14 : Alarm does NOT re-trigger in same minute after STOP
-//     TC15 : Alarm CAN re-trigger at next occurrence
-//     TC16 : Alarm automatically stops after 60 seconds
-//     TC17 : Four-digit display outputs the correct HH:MM codes
-//     TC18 : Debounce rejects a short glitch and accepts a stable press
-//     TC19 : Set a countdown value in MM:SS
-//     TC20 : Start and pause the countdown
-//     TC21 : Countdown runs in background and signals completion
-//     TC22 : Stopwatch Start/Pause, background count, display and paused Reset
-//     TC23 : Countdown terminal boundary 00:01 -> 00:00
-//     TC24 : Countdown setting wrap and running boundary at 59:59
-//     TC25 : Stopwatch rollover 59:59 -> 00:00
-//     TC26 : Reset while countdown and stopwatch are running
-//     TC27 : Alarm trigger and countdown completion on the same tick
-// =============================================================================
-
 `timescale 1ns/1ps
 
 module tb_digital_clock_top;
@@ -66,13 +22,15 @@ module tb_digital_clock_top;
     reg        btn_alarm_enable;
 
     wire [6:0] seg;
-    wire [3:0] an;
+    wire [5:0] an;
     wire       dp;
     wire       alarm_out;
     wire       alarm_enabled_led;
     reg        dp_before;
     reg [5:0]  stopwatch_hold_mm;
     reg [5:0]  stopwatch_hold_ss;
+    integer scan_index;
+    reg [5:0] expected_scan_an;
 
     // =========================================================================
     // DUT instantiation
@@ -128,15 +86,17 @@ module tb_digital_clock_top;
     wire [4:0] tb_alarm_hh = dut.u_alarm_reg.alarm_hh;
     wire [5:0] tb_alarm_mm = dut.u_alarm_reg.alarm_mm;
     wire       tb_alarm_en = dut.u_alarm_reg.alarm_en;
+    wire [4:0] tb_timer_hh = dut.u_timer.timer_hh;
     wire [5:0] tb_timer_mm = dut.u_timer.timer_mm;
     wire [5:0] tb_timer_ss = dut.u_timer.timer_ss;
     wire       tb_timer_running = dut.u_timer.timer_running;
     wire       tb_timer_done = dut.u_timer.timer_done;
     wire       tb_alarm_ringing = dut.u_alarm_ctrl.alarming;
+    wire [4:0] tb_stopwatch_hh = dut.u_stopwatch.stopwatch_hh;
     wire [5:0] tb_stopwatch_mm = dut.u_stopwatch.stopwatch_mm;
     wire [5:0] tb_stopwatch_ss = dut.u_stopwatch.stopwatch_ss;
     wire       tb_stopwatch_running = dut.u_stopwatch.stopwatch_running;
-    wire [2:0] tb_state    = dut.u_fsm.state;
+    wire [3:0] tb_state    = dut.u_fsm.state;
 
     // =========================================================================
     // Clock
@@ -196,6 +156,16 @@ module tb_digital_clock_top;
         end
     endtask
 
+    task force_countdown_hour;
+        input [4:0] fhh;
+        begin
+            force dut.u_timer.timer_hh = fhh;
+            repeat(2) @(posedge clk);
+            release dut.u_timer.timer_hh;
+            repeat(2) @(posedge clk);
+        end
+    endtask
+
     task force_stopwatch;
         input [5:0] fmm;
         input [5:0] fss;
@@ -208,6 +178,16 @@ module tb_digital_clock_top;
             release dut.u_stopwatch.stopwatch_mm;
             release dut.u_stopwatch.stopwatch_ss;
             release dut.u_stopwatch.stopwatch_running;
+            repeat(2) @(posedge clk);
+        end
+    endtask
+
+    task force_stopwatch_hour;
+        input [4:0] fhh;
+        begin
+            force dut.u_stopwatch.stopwatch_hh = fhh;
+            repeat(2) @(posedge clk);
+            release dut.u_stopwatch.stopwatch_hh;
             repeat(2) @(posedge clk);
         end
     endtask
@@ -314,7 +294,7 @@ module tb_digital_clock_top;
     // btn_mode changes the mode group; btn_next selects hour/minute.
     // =========================================================================
     task nav_to_state;
-        input [2:0] target;
+        input [3:0] target;
         begin
             // First make sure we are in NORMAL (state 0)
             while (tb_state != 3'd0) begin
@@ -329,6 +309,7 @@ module tb_digital_clock_top;
                 3'd5: begin press_mode; press_mode; press_mode; end
                 3'd6: begin press_mode; press_mode; press_mode; press_next; end
                 3'd7: begin press_mode; press_mode; press_mode; press_mode; end
+                4'd8: begin press_mode; press_mode; press_mode; press_next; press_next; end
                 default: begin end
             endcase
         end
@@ -337,11 +318,11 @@ module tb_digital_clock_top;
     // Wait for a requested active-low digit select. The guard prevents a
     // malformed display scanner from hanging the entire testbench.
     task wait_for_an;
-        input [3:0] expected_an;
+        input [5:0] expected_an;
         integer guard;
         begin
             guard = 0;
-            while ((an !== expected_an) && (guard < 50)) begin
+            while ((an !== expected_an) && (guard < 6 * (CLK_FREQ_HZ / SCAN_FREQ_HZ) + 2)) begin
                 @(posedge clk); #1;
                 guard = guard + 1;
             end
@@ -386,6 +367,9 @@ module tb_digital_clock_top;
         do_reset;
         wait_seconds(3);
         check(tb_ss, 6'd3, "TC2 ss=3 after 3s");
+        #1;
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h000003, "TC2 display seconds advance to 03");
 
         // ---------------------------------------------------------------------
         // TC3: 00:00:59 → 00:01:00
@@ -398,6 +382,8 @@ module tb_digital_clock_top;
         check(tb_ss, 6'd0, "TC3 ss=0");
         check(tb_mm, 6'd1, "TC3 mm=1");
         check(tb_hh, 5'd0, "TC3 hh=0");
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h000100, "TC3 display rolls to 00:01:00");
 
         // ---------------------------------------------------------------------
         // TC4: 00:59:59 → 01:00:00
@@ -410,6 +396,8 @@ module tb_digital_clock_top;
         check(tb_ss, 6'd0, "TC4 ss=0");
         check(tb_mm, 6'd0, "TC4 mm=0");
         check(tb_hh, 5'd1, "TC4 hh=1");
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h010000, "TC4 display rolls to 01:00:00");
 
         // ---------------------------------------------------------------------
         // TC5: 23:59:59 → 00:00:00
@@ -422,6 +410,8 @@ module tb_digital_clock_top;
         check(tb_ss, 6'd0, "TC5 ss=0");
         check(tb_mm, 6'd0, "TC5 mm=0");
         check(tb_hh, 5'd0, "TC5 hh=0");
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h000000, "TC5 display rolls to 00:00:00");
 
         // ---------------------------------------------------------------------
         // TC6: Manual hour increment in SET_TIME_HOUR (state 1)
@@ -576,24 +566,30 @@ module tb_digital_clock_top;
         check(alarm_out, 1'b0, "TC16 stops at 60 seconds");
 
         // ---------------------------------------------------------------------
-        // TC17: End-to-end display scan check for 12:34
+        // TC17: End-to-end six-digit scan check for 12:34:56.
+        // Use time-setting mode so the digits stay fixed while we scan them.
         // seg[6:0] uses active-low {a,b,c,d,e,f,g} coding.
         // ---------------------------------------------------------------------
-        $display("\n--- TC17: Display shows 12:34 ---");
+        $display("\n--- TC17: Display shows 12:34:56 ---");
         do_reset;
-        force_time(12, 34, 0);
-        wait_for_an(4'b0111);
-        check({an, seg}, {4'b0111, 7'b100_1111}, "TC17 left digit=1");
-        wait_for_an(4'b1011);
-        check({an, seg}, {4'b1011, 7'b001_0010}, "TC17 second digit=2");
-        wait_for_an(4'b1101);
-        check({an, seg}, {4'b1101, 7'b000_0110}, "TC17 third digit=3");
-        wait_for_an(4'b1110);
-        check({an, seg}, {4'b1110, 7'b100_1100}, "TC17 right digit=4");
-        wait_for_an(4'b1011);
+        nav_to_state(3'd1);
+        force_time(12, 34, 56);
+        wait_for_an(6'b011111);
+        check({an, seg}, {6'b011111, 7'b100_1111}, "TC17 hour tens=1");
+        wait_for_an(6'b101111);
+        check({an, seg}, {6'b101111, 7'b001_0010}, "TC17 hour units=2");
+        wait_for_an(6'b110111);
+        check({an, seg}, {6'b110111, 7'b000_0110}, "TC17 minute tens=3");
+        wait_for_an(6'b111011);
+        check({an, seg}, {6'b111011, 7'b100_1100}, "TC17 minute units=4");
+        wait_for_an(6'b111101);
+        check({an, seg}, {6'b111101, 7'b010_0100}, "TC17 second tens=5");
+        wait_for_an(6'b111110);
+        check({an, seg}, {6'b111110, 7'b010_0000}, "TC17 second units=6");
+        wait_for_an(6'b101111);
         dp_before = dp;
         wait_seconds(1);
-        wait_for_an(4'b1011);
+        wait_for_an(6'b101111);
         check(dp, (dp_before ? 1'b0 : 1'b1), "TC17 dp toggles after 1s");
 
         // ---------------------------------------------------------------------
@@ -628,14 +624,14 @@ module tb_digital_clock_top;
         check(tb_state, 3'd6, "TC19 state=SET_TIMER_SECOND");
         press_up; press_up;
         check(tb_timer_ss, 6'd2, "TC19 timer seconds=2");
-        wait_for_an(4'b0111);
-        check({an, seg}, {4'b0111, 7'b000_0001}, "TC19 timer tens minute=0");
-        wait_for_an(4'b1011);
-        check({an, seg}, {4'b1011, 7'b100_1111}, "TC19 timer minute=1");
-        wait_for_an(4'b1101);
-        check({an, seg}, {4'b1101, 7'b000_0001}, "TC19 timer tens second=0");
-        wait_for_an(4'b1110);
-        check({an, seg}, {4'b1110, 7'b001_0010}, "TC19 timer second=2");
+        wait_for_an(6'b110111);
+        check({an, seg}, {6'b110111, 7'b000_0001}, "TC19 timer tens minute=0");
+        wait_for_an(6'b111011);
+        check({an, seg}, {6'b111011, 7'b100_1111}, "TC19 timer minute=1");
+        wait_for_an(6'b111101);
+        check({an, seg}, {6'b111101, 7'b000_0001}, "TC19 timer tens second=0");
+        wait_for_an(6'b111110);
+        check({an, seg}, {6'b111110, 7'b001_0010}, "TC19 timer second=2");
 
         // ---------------------------------------------------------------------
         // TC20: Start, count one second, pause, and verify that the value holds.
@@ -706,14 +702,14 @@ module tb_digital_clock_top;
         press_up;
         check(tb_stopwatch_mm, 6'd0, "TC22 reset minutes=0");
         check(tb_stopwatch_ss, 6'd0, "TC22 reset seconds=0");
-        wait_for_an(4'b0111);
-        check({an, seg}, {4'b0111, 7'b000_0001}, "TC22 stopwatch tens minute=0");
-        wait_for_an(4'b1011);
-        check({an, seg}, {4'b1011, 7'b000_0001}, "TC22 stopwatch minute=0");
-        wait_for_an(4'b1101);
-        check({an, seg}, {4'b1101, 7'b000_0001}, "TC22 stopwatch tens second=0");
-        wait_for_an(4'b1110);
-        check({an, seg}, {4'b1110, 7'b000_0001}, "TC22 stopwatch second=0");
+        wait_for_an(6'b110111);
+        check({an, seg}, {6'b110111, 7'b000_0001}, "TC22 stopwatch tens minute=0");
+        wait_for_an(6'b111011);
+        check({an, seg}, {6'b111011, 7'b000_0001}, "TC22 stopwatch minute=0");
+        wait_for_an(6'b111101);
+        check({an, seg}, {6'b111101, 7'b000_0001}, "TC22 stopwatch tens second=0");
+        wait_for_an(6'b111110);
+        check({an, seg}, {6'b111110, 7'b000_0001}, "TC22 stopwatch second=0");
 
         // ---------------------------------------------------------------------
         // TC23: Countdown terminal boundary. A running timer at 00:01 must
@@ -760,15 +756,15 @@ module tb_digital_clock_top;
         check(tb_timer_running, 1'b1, "TC24 countdown still running");
 
         // ---------------------------------------------------------------------
-        // TC25: Stopwatch is a count-up counter and must wrap 59:59 -> 00:00
-        // on the next 1 Hz enable while remaining in the running state.
+        // TC25: Stopwatch carries 00:59:59 -> 01:00:00 while running.
         // ---------------------------------------------------------------------
-        $display("\n--- TC25: Stopwatch rollover 59:59 -> 00:00 ---");
+        $display("\n--- TC25: Stopwatch carry 00:59:59 -> 01:00:00 ---");
         do_reset;
         nav_to_state(3'd7);
         force_stopwatch(6'd59, 6'd59, 1'b1);
         wait_seconds(1);
         repeat(2) @(posedge clk);
+        check(tb_stopwatch_hh, 5'd1, "TC25 stopwatch hours=1");
         check(tb_stopwatch_mm, 6'd0, "TC25 stopwatch minutes=0");
         check(tb_stopwatch_ss, 6'd0, "TC25 stopwatch seconds=0");
         check(tb_stopwatch_running, 1'b1, "TC25 stopwatch still running");
@@ -816,6 +812,118 @@ module tb_digital_clock_top;
         check(tb_timer_done, 1'b0, "TC27 timer done acknowledged");
         check(tb_alarm_ringing, 1'b0, "TC27 clock alarm stopped");
         check(alarm_out, 1'b0, "TC27 shared alarm output off");
+
+        // =====================================================================
+        // TC28: Two full scan frames, including 5 -> 0 wrap and both separators.
+        // Check the real output every slot, not just the internal digit selector.
+        // =====================================================================
+        $display("\n--- TC28: Six-digit scan sequence and separators ---");
+        do_reset;
+        wait_seconds(1); #1; // Begin with blink high so both separators are exercised.
+        wait_for_an(6'b111110);
+        for (scan_index = 0; scan_index < 12; scan_index = scan_index + 1) begin
+            expected_scan_an = ~(6'b000001 << (scan_index % 6));
+            check(an, expected_scan_an, "TC28 one active digit in scan order");
+            check(dp, !(((scan_index % 6 == 4) || (scan_index % 6 == 2)) && dut.u_display.blink),
+                  "TC28 dp only at HH/MM separators");
+            @(posedge dut.scan_tick);
+            @(posedge clk); #1;
+        end
+
+        // =====================================================================
+        // TC29: The display source must change as a complete HH:MM:SS value.
+        // Alarm seconds are fixed at 0; both auxiliary counters now have hours.
+        // =====================================================================
+        $display("\n--- TC29: Six-digit display source selection ---");
+        do_reset;
+        nav_to_state(3'd3);
+        force_time(12, 34, 56);
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h060000, "TC29 alarm display 06:00:00");
+        nav_to_state(3'd5);
+        force_countdown(6'd12, 6'd34, 1'b0, 1'b0);
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h001234, "TC29 timer display 00:12:34");
+        nav_to_state(3'd7);
+        force_stopwatch(6'd56, 6'd7, 1'b0);
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h005607, "TC29 stopwatch display 00:56:07");
+
+        // =====================================================================
+        // TC30: Editing hours/minutes preserves the visible seconds, then the
+        // seconds resume when the wall clock returns to NORMAL_MODE.
+        // =====================================================================
+        $display("\n--- TC30: Visible seconds pause and resume ---");
+        do_reset;
+        nav_to_state(3'd1);
+        force_time(12, 34, 56);
+        wait_seconds(2); #1;
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h123456, "TC30 time holds while setting");
+        press_up;
+        press_next;
+        press_up;
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h133556, "TC30 setting preserves seconds");
+        nav_to_state(3'd0);
+        wait_seconds(1); #1;
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h133557, "TC30 seconds resume in NORMAL");
+
+        // TC31: NEXT selects the new countdown-hour setting after seconds.
+        $display("\n--- TC31: Set countdown hours and wrap at 23 ---");
+        do_reset;
+        nav_to_state(4'd8);
+        check(tb_state, 4'd8, "TC31 state=SET_TIMER_HOUR");
+        press_up;
+        check(tb_timer_hh, 5'd1, "TC31 timer hour incremented");
+        force_countdown_hour(5'd23);
+        press_up;
+        check(tb_timer_hh, 5'd0, "TC31 timer hour wraps to 0");
+        press_next;
+        check(tb_state, 4'd5, "TC31 NEXT returns to timer minute");
+
+        // TC32: A running countdown borrows from hours at 01:00:00.
+        $display("\n--- TC32: Countdown hour borrow and completion ---");
+        do_reset;
+        nav_to_state(4'd5);
+        force_countdown_hour(5'd1);
+        force_countdown(6'd0, 6'd0, 1'b1, 1'b0);
+        wait_seconds(1); #1;
+        check(tb_timer_hh, 5'd0, "TC32 hours borrowed");
+        check(tb_timer_mm, 6'd59, "TC32 minutes=59");
+        check(tb_timer_ss, 6'd59, "TC32 seconds=59");
+        force_countdown(6'd0, 6'd1, 1'b1, 1'b0);
+        wait_seconds(1); #1;
+        check(tb_timer_done, 1'b1, "TC32 completes at 00:00:00");
+
+        // TC33: Stopwatch carries into hours and rolls after 23:59:59.
+        $display("\n--- TC33: Stopwatch hour carry and day rollover ---");
+        do_reset;
+        nav_to_state(4'd7);
+        force_stopwatch(6'd59, 6'd59, 1'b1);
+        wait_seconds(1); #1;
+        check(tb_stopwatch_hh, 5'd1, "TC33 hour carry");
+        force_stopwatch_hour(5'd23);
+        force_stopwatch(6'd59, 6'd59, 1'b1);
+        wait_seconds(1); #1;
+        check(tb_stopwatch_hh, 5'd0, "TC33 hour wraps to 0");
+        check(tb_stopwatch_mm, 6'd0, "TC33 minute wraps to 0");
+        check(tb_stopwatch_ss, 6'd0, "TC33 second wraps to 0");
+
+        // TC34: Both auxiliary-hour fields reach the six-digit display.
+        $display("\n--- TC34: Timer and stopwatch HH:MM:SS display ---");
+        do_reset;
+        nav_to_state(4'd5);
+        force_countdown_hour(5'd12);
+        force_countdown(6'd34, 6'd56, 1'b0, 1'b0);
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h123456, "TC34 timer display 12:34:56");
+        nav_to_state(4'd7);
+        force_stopwatch_hour(5'd23);
+        force_stopwatch(6'd45, 6'd6, 1'b0);
+        check({dut.d5, dut.d4, dut.d3, dut.d2, dut.d1, dut.d0},
+              24'h234506, "TC34 stopwatch display 23:45:06");
 
         // =====================================================================
         // Final summary

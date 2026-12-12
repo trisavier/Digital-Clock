@@ -1,5 +1,9 @@
 # ĐỀ CƯƠNG CHI TIẾT ĐỒ ÁN THIẾT KẾ 1
 
+> Đề cương ban đầu mô tả bản 4 chữ số. Thay đổi RTL 6 chữ số ngày 2026-12-10
+> và bản có giờ ở đếm ngược/bấm giờ ngày 2026-12-12 được ghi tại
+> [bản cập nhật](06_bo_dem_co_gio.md).
+
 ## 1. Thông tin chung
 
 - Sinh viên thực hiện: `[Điền họ và tên]`

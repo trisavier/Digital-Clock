@@ -1,43 +1,5 @@
 `timescale 1ns/1ps
 
-// =============================================================================
-// Module  : alarm_controller
-// Project : 24-Hour Digital Clock with Alarm
-// Author  : IC Design Project
-// Description:
-//   Compares current time with the alarm time and manages the alarm output.
-//
-//   Alarm trigger logic:
-//     - Alarm fires when: alarm_en=1 AND hh==alarm_hh AND mm==alarm_mm
-//       AND ss==0 (start of the matching minute) AND NOT suppressed.
-//     - Once triggered, alarm_out stays high until:
-//         a) btn_stop_pulse is received, OR
-//         b) The alarm has been active for 60 seconds (ALARM_DURATION ticks).
-//
-//   Suppression logic (prevents re-trigger within the same minute):
-//     - After btn_stop_pulse: alarm_suppressed is set for the remainder
-//       of the current minute. It is cleared when the minute changes.
-//     - After auto-timeout: same suppression behaviour.
-//
-//   alarm_enabled_led reflects alarm_en directly.
-//
-// Inputs:
-//   clk            : System clock
-//   reset_n        : Active-low synchronous reset
-//   tick_1hz       : 1 Hz enable pulse (to count alarm duration)
-//   hh             : Current hours   [4:0]
-//   mm             : Current minutes [5:0]
-//   ss             : Current seconds [5:0]
-//   alarm_hh       : Alarm hours     [4:0]
-//   alarm_mm       : Alarm minutes   [5:0]
-//   alarm_en       : Alarm armed flag
-//   btn_stop_pulse : Single-cycle pulse to stop ringing alarm
-//
-// Outputs:
-//   alarm_out         : High while alarm is ringing
-//   alarm_enabled_led : Mirrors alarm_en (status LED)
-// =============================================================================
-
 module alarm_controller (
     input  wire       clk,
     input  wire       reset_n,

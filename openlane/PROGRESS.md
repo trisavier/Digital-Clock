@@ -1,5 +1,71 @@
 # Trạng thái RTL-to-GDSII
 
+## Phiên bản có giờ cho đếm ngược và bấm giờ — 2026-12-12
+
+- RTL hiện tại hiển thị `HH:MM:SS` cho đồng hồ, countdown và stopwatch;
+  FSM có chín trạng thái, trường giờ của hai bộ đếm cuộn ở 23.
+- `make check`: **34 test case, 173 PASS / 0 FAIL**; lint hai top và Yosys
+  generic synthesis đạt. Xem `openlane/reports/aux_hours_make_check.md`.
+- Run chính thức: `RUN_2026.12.12_aux_hours_07`. OpenLane hoàn thành,
+  **4/4 corner STA sạch**, TritonRoute/Magic/KLayout DRC 0, LVS 0,
+  antenna 0 pin/0 net, XOR không có khác biệt.
+- Synthesis: **1473 mapped cells**, **260 flip-flop**; mapped-cell area
+  **15170.8 µm²**, die area **0.050414184425 mm²**; typical vectorless
+  power **1.67 mW**. Xem `openlane/reports/aux_hours_final_metrics.txt`.
+- Run 01 hoàn thành flow nhưng còn 9 max-slew ở corner chậm. Run 02 dừng ở
+  placement vì dont-touch xung đột với buffer ngõ ra. Run 03–04 còn 2
+  max-slew ở ngõ ra `seg[5]`; run 05 khóa cả hai cell dẫn đến vi phạm mới
+  ở nhiều corner. Run 06 còn 2 max-slew do global resizer giảm cỡ cell
+  `_1382_` từ `a211oi_2` xuống `a211oi_1`. Run 07 giữ bước tối ưu timing
+  nhưng tắt riêng global-routing design optimization gây giảm cỡ cell;
+  mọi sign-off guard đều đạt.
+- Các số liệu bên dưới thuộc các mốc thiết kế cũ và được giữ để đối chiếu.
+
+## Phiên bản 6 chữ số — 2026-12-10
+
+- RTL hiện tại hiển thị `HH:MM:SS`, `an[5:0]`, quét sáu vị trí.
+- `make check`: **158 PASS, 0 FAIL**, 30 test case; lint hai top sạch,
+  Yosys hai top báo `0 problems`.
+- Log: `openlane/reports/six_digit_make_check.log`.
+- Run chính thức cho bản 6 chữ số: `RUN_2026.12.10_hhmmss_10`.
+- Run `hhmmss_01` dừng có kiểm soát ở placement resizer vì RAM tăng trên
+  5 GiB, bắt đầu dùng swap. Run 02 giảm placement slew margin 50% xuống 30%,
+  giữ global slew margin 50%; giới hạn container 4 GiB RAM/5 GiB RAM+swap.
+- Run `hhmmss_02` qua placement/CTS nhưng global resizer lặp lại thông báo
+  GRT-0001/GRT-0002 và không kết thúc sau hơn 3 phút. Đã dừng; run 03 dùng
+  slew margin 30% cho cả placement và global resizer. Các bước sign-off giữ nguyên.
+- Run `hhmmss_03` hoàn thành flow, DRC/LVS/antenna sạch; còn 7 max-slew ở
+  corner max/Slowest trên cùng net (0,79 ns so với giới hạn 0,75 ns).
+  Run 04 tăng global slew margin lên 40%, giữ placement margin 30%.
+- Run `hhmmss_04` gặp lại vòng lặp global resizer và đã dừng. Run 05 thử
+  global slew margin 35%, giữ placement 30% và toàn bộ kiểm tra sign-off.
+- Run `hhmmss_05` gặp cùng vòng lặp với khoảng 994 thông báo net suy biến,
+  đã dừng. Run 06 chuyển phần tối ưu sang placement: margin 40%; global 30%.
+- Run `hhmmss_06` còn 7 max-slew. Đã xác định cổng chọn chữ số `_1144_`
+  bị resizer đổi từ `nor2b_2` (netlist synthesis) sang `nor2b_1`.
+  Run 07 dùng `DONT_USE_CELLS=[sky130_fd_sc_hd__nor2b_1]` để tránh cell yếu;
+  placement/global margin trở về 30%. Không thay đổi giới hạn sign-off.
+- Run `hhmmss_07` vẫn có 7 max-slew (cùng net `_1144_`); OpenROAD đổi
+  `nor2b_2` thành `nor2b_1` dù có `DONT_USE_CELLS`. Run 08 thử ràng buộc
+  `MAX_TRANSITION_CONSTRAINT=0.65 ns`, chặt hơn mức 0.75 ns của run trước.
+- Run `hhmmss_08` cũng lặp tại global resizer. Đổi bộ quét 3 bit nhị phân
+  thành thanh ghi vòng one-hot 6 bit, giữ cùng ngõ ra và chu kỳ quét.
+  Run 09 dùng ràng buộc slew 0,75 ns như ban đầu.
+- Run `hhmmss_09` còn 11 max-slew trên đường decode khác. Run 10 trở lại
+  bộ quét nhị phân và giữ cell synthesis `_1144_` ở cỡ `nor2b_2` bằng
+  `RSZ_DONT_TOUCH_RX=^_1144_$`, tránh resizer giảm xuống `nor2b_1`.
+- Run `hhmmss_10`: `make check` 158/158; OpenLane flow complete;
+  **4/4 STA corner sạch**, TritonRoute/Magic/KLayout DRC 0, LVS sạch,
+  antenna 0 pin/0 net, XOR 0. Mapped cell **1390**, flip-flop **249**;
+  diện tích cell **14237.4048 µm²**, die **0.0475345185 mm²**;
+  typical power **1.58 mW** (vectorless).
+  Báo cáo: `openlane/reports/six_digit_final_metrics.txt` và
+  `openlane/runs/RUN_2026.12.10_hhmmss_10/reports/`.
+- Các số liệu bên dưới thuộc **phiên bản 4 chữ số/run 07 cũ**. Run cũ được giữ nguyên.
+- Bản sao trước sửa: `openlane/backups/four_digit_before_hhmmss_2026-12-10.tar.gz`.
+
+## Hồ sơ phiên bản 4 chữ số
+
 > Cập nhật gần nhất: 2026-10-05, Asia/Bangkok
 >
 > Trạng thái tổng thể: **Countdown timer và stopwatch đã hoàn tất core-level RTL-to-GDSII**
@@ -43,9 +109,9 @@
 | 16  | LVS                                  | ✅ Xong     | Circuits match uniquely                     |
 | 17  | Antenna check                        | ✅ Xong     | 0 pin, 0 net violation                      |
 | 18  | KLayout GDS XOR                      | ✅ Xong     | 0 difference                                |
-| 19  | KLayout DRC                          | ✅ Xong     | FEOL/BEOL/off-grid, 0 violation              |
+| 19  | KLayout DRC                          | ✅ Xong     | FEOL/BEOL/off-grid, 0 violation             |
 | 20  | Xuất DEF/LEF/netlist/SDF/SPEF/GDS    | ✅ Xong     | Nằm trong `results/final/`                  |
-| 21  | Regression RTL hiện tại              | ✅ Xong     | 122 PASS, 0 FAIL; cả hai top lint/synth sạch |
+| 21  | Regression RTL hiện tại              | ✅ Xong     | 122 PASS, 0 FAIL; cả hai top lint/synth sạch|
 | 22  | Tài liệu và bảng PPA                 | ✅ Xong     | `doc/04_openlane_physical_design.md`        |
 
 ## Artifact đang dùng

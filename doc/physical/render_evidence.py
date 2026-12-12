@@ -258,17 +258,23 @@ def render_cts(data: DefData) -> None:
     fig, axis = plt.subplots(figsize=(8.5, 9), dpi=170)
     draw_die(axis, data)
     normal_x, normal_y, clock_x, clock_y = [], [], [], []
-    for _name, master, x, y in data.components:
-        if "clkbuf" in master:
+    for name, _master, x, y in data.components:
+        # CTS-created clock-tree instances are named clkbuf*.  Filtering by
+        # the master cell name would also include ordinary clock-buffer cells
+        # inserted elsewhere by synthesis/resizing and overstate the tree.
+        if name.startswith("clkbuf"):
             clock_x.append(x)
             clock_y.append(y)
         else:
             normal_x.append(x)
             normal_y.append(y)
     axis.scatter(normal_x, normal_y, s=3, color="#cbd5e1", alpha=0.45, linewidths=0, label="Placed instances")
-    axis.scatter(clock_x, clock_y, s=15, color="#dc2626", alpha=0.9, linewidths=0, label=f"Clock buffers: {len(clock_x)}")
+    axis.scatter(clock_x, clock_y, s=15, color="#dc2626", alpha=0.9, linewidths=0, label=f"CTS clock-tree buffers: {len(clock_x)}")
     if clock_x:
-        root_x, root_y = data.die[2] * 0.5, data.die[3]
+        clk_pin = next(((x, y) for name, x, y in data.pins if name == "clk"), None)
+        if clk_pin is None:
+            raise RuntimeError(f"clk pin not found in {data.source}")
+        root_x, root_y = clk_pin
         for x, y in zip(clock_x, clock_y):
             axis.plot([root_x, x], [root_y, y], color="#fca5a5", linewidth=0.25, alpha=0.22)
         axis.scatter([root_x], [root_y], marker="v", s=50, color="#991b1b", label="clk input (schematic guide)")

@@ -2,11 +2,9 @@
 [*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
 [*]
 [dumpfile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/tb_digital_clock_top.vcd"
-[dumpfile_mtime] "Thu Oct  1 01:40:41 2026"
-[dumpfile_size] 809966
 [savefile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/view.gtkw"
 [timestart] 0
-[size] 1400 900
+[size] 1400 1000
 [pos] -1 -1
 *-24.000000 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [treeopen] tb_digital_clock_top.
@@ -14,89 +12,64 @@
 @200
 -=== 1. CLOCK & RESET ===
 @28
-tb_digital_clock_top.clk
 tb_digital_clock_top.reset_n
 tb_digital_clock_top.dut.u_tick_gen.tick_1hz
-tb_digital_clock_top.dut.u_tick_gen.scan_tick
 @200
--=== 2. NÚT BẤM (BUTTONS) ===
+-=== 2. NÚT BẤM / CONTROLLER ===
 @28
-tb_digital_clock_top.btn_mode
-tb_digital_clock_top.btn_next
-tb_digital_clock_top.btn_up
-tb_digital_clock_top.btn_stop
-tb_digital_clock_top.btn_alarm_enable
-@200
--=== 3. TRẠNG THÁI FSM ===
+tb_digital_clock_top.dut.btn_mode_pulse
+tb_digital_clock_top.dut.btn_up_pulse
+tb_digital_clock_top.dut.btn_stop_pulse
 @24
-tb_digital_clock_top.tb_state[2:0]
+tb_digital_clock_top.tb_state[3:0]
 @28
 tb_digital_clock_top.dut.u_fsm.count_en
 tb_digital_clock_top.dut.inc_time_hh
 tb_digital_clock_top.dut.inc_time_mm
-tb_digital_clock_top.dut.inc_alarm_hh
-tb_digital_clock_top.dut.inc_alarm_mm
-tb_digital_clock_top.dut.inc_timer_mm
-tb_digital_clock_top.dut.inc_timer_ss
 @200
--=== 4. THỜI GIAN THỰC ===
+-=== 3. DATAPATH: GIỜ / PHÚT / GIÂY ===
 @24
 tb_digital_clock_top.tb_hh[4:0]
 tb_digital_clock_top.tb_mm[5:0]
 tb_digital_clock_top.tb_ss[5:0]
 @200
--=== 5. BÁO THỨC (ALARM) ===
-@24
-tb_digital_clock_top.tb_alarm_hh[4:0]
-tb_digital_clock_top.tb_alarm_mm[5:0]
+-===4. BÁO THỨC ===
 @28
 tb_digital_clock_top.tb_alarm_en
 tb_digital_clock_top.alarm_out
-tb_digital_clock_top.alarm_enabled_led
-@24
-tb_digital_clock_top.dut.u_alarm_ctrl.alarm_timer[5:0]
-@28
-tb_digital_clock_top.dut.u_alarm_ctrl.time_match
-tb_digital_clock_top.dut.u_alarm_ctrl.trigger
 tb_digital_clock_top.dut.u_alarm_ctrl.alarm_suppressed
 @200
--=== 6. BỘ ĐẾM NGƯỢC (COUNTDOWN TIMER) ===
+-=== 5. BỘ ĐẾM NGƯỢC ===
 @24
+tb_digital_clock_top.tb_timer_hh[4:0]
 tb_digital_clock_top.tb_timer_mm[5:0]
 tb_digital_clock_top.tb_timer_ss[5:0]
 @28
 tb_digital_clock_top.tb_timer_running
 tb_digital_clock_top.tb_timer_done
-tb_digital_clock_top.dut.show_timer
-tb_digital_clock_top.dut.timer_button_pulse
-tb_digital_clock_top.dut.btn_stop_pulse
-tb_digital_clock_top.alarm_out
 @200
--=== 7. ĐỒNG HỒ BẤM GIỜ (STOPWATCH) ===
+-=== 6. ĐỒNG HỒ BẤM GIỜ ===
 @24
+tb_digital_clock_top.tb_stopwatch_hh[4:0]
 tb_digital_clock_top.tb_stopwatch_mm[5:0]
 tb_digital_clock_top.tb_stopwatch_ss[5:0]
 @28
 tb_digital_clock_top.tb_stopwatch_running
-tb_digital_clock_top.dut.show_stopwatch
-tb_digital_clock_top.dut.stopwatch_button_pulse
-tb_digital_clock_top.dut.stopwatch_reset_pulse
-tb_digital_clock_top.dut.btn_stop_pulse
-tb_digital_clock_top.dut.btn_up_pulse
-@200
--=== 8. QUÉT LED 7 ĐOẠN ===
+[pattern_trace] 1
+[pattern_trace] 0
+-=== 7. HIỂN THỊ HH:MM:SS / QUÉT LED ===
 @24
+tb_digital_clock_top.dut.d5[3:0]
+tb_digital_clock_top.dut.d4[3:0]
 tb_digital_clock_top.dut.d3[3:0]
 tb_digital_clock_top.dut.d2[3:0]
 tb_digital_clock_top.dut.d1[3:0]
 tb_digital_clock_top.dut.d0[3:0]
-tb_digital_clock_top.dut.u_display.digit_sel[1:0]
-tb_digital_clock_top.dut.u_display.active_digit[3:0]
 @28
-tb_digital_clock_top.an[3:0]
-@22
+tb_digital_clock_top.dut.u_tick_gen.scan_tick
+tb_digital_clock_top.an[5:0]
+@28
 tb_digital_clock_top.seg[6:0]
 @28
 tb_digital_clock_top.dp
-[pattern_trace] 1
-[pattern_trace] 0
+@200

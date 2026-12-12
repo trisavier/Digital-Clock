@@ -1,0 +1,30 @@
+
+58. Printing statistics.
+
+=== digital_clock_asic_top ===
+
+   Number of wires:               1224
+   Number of wire bits:           1708
+   Number of public wires:          69
+   Number of public wire bits:     281
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1559
+     $_ANDNOT_                     320
+     $_AND_                        105
+     $_DFF_P_                        3
+     $_MUX_                        131
+     $_NAND_                       113
+     $_NOR_                         60
+     $_NOT_                         74
+     $_ORNOT_                       42
+     $_OR_                         207
+     $_SDFFE_PN0P_                  59
+     $_SDFFE_PN1P_                   2
+     $_SDFFE_PP0P_                  24
+     $_SDFF_PN0_                    30
+     $_SDFF_PP0_                   142
+     $_XNOR_                        28
+     $_XOR_                        219
+

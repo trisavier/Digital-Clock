@@ -9,6 +9,13 @@ pdk_root=${PDK_ROOT:-/home/minhtri/.volare/volare/sky130/versions/0fe599b2afb670
 run_tag=${1:-RUN_$(date +%Y.%m.%d_%H.%M.%S)}
 run_dir="${project_root}/openlane/runs/${run_tag}"
 log_file="${project_root}/openlane/reports/${run_tag}-flow.log"
+resource_args=()
+if [[ -n "${OPENLANE_MEMORY:-}" ]]; then
+    resource_args+=(--memory "${OPENLANE_MEMORY}")
+fi
+if [[ -n "${OPENLANE_MEMORY_SWAP:-}" ]]; then
+    resource_args+=(--memory-swap "${OPENLANE_MEMORY_SWAP}")
+fi
 
 if [[ ! -d "${pdk_root}/sky130A" ]]; then
     echo "ERROR: SKY130A PDK not found at ${pdk_root}" >&2
@@ -28,6 +35,7 @@ echo "PDK/SCL:        sky130A/sky130_fd_sc_hd"
 echo "Run tag:        ${run_tag}"
 
 docker run --rm \
+    "${resource_args[@]}" \
     --user "$(id -u):$(id -g)" \
     -v "${project_root}:/work" \
     -v "${pdk_root}:/pdk:ro" \
