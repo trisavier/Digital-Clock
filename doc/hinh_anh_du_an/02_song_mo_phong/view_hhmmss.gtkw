@@ -1,0 +1,38 @@
+[*] Six-digit clock: real RTL simulation, seconds counting at startup
+[dumpfile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/tb_digital_clock_top.vcd"
+[savefile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/view_hhmmss.gtkw"
+[timestart] 0
+[size] 1400 900
+[pos] -1 -1
+*-20.000000 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] tb_digital_clock_top.
+@200
+-=== THỜI GIAN HH:MM:SS ===
+@28
+tb_digital_clock_top.reset_n
+tb_digital_clock_top.dut.tick_1hz
+tb_digital_clock_top.dut.count_en
+@24
+tb_digital_clock_top.tb_hh[4:0]
+tb_digital_clock_top.tb_mm[5:0]
+tb_digital_clock_top.tb_ss[5:0]
+@200
+-=== SÁU CHỮ SỐ: GIỜ / PHÚT / GIÂY ===
+@24
+tb_digital_clock_top.dut.d5[3:0]
+tb_digital_clock_top.dut.d4[3:0]
+tb_digital_clock_top.dut.d3[3:0]
+tb_digital_clock_top.dut.d2[3:0]
+tb_digital_clock_top.dut.d1[3:0]
+tb_digital_clock_top.dut.d0[3:0]
+@200
+-=== NGÕ RA LED ===
+@24
+tb_digital_clock_top.dut.u_display.digit_sel[2:0]
+@28
+tb_digital_clock_top.an[5:0]
+tb_digital_clock_top.seg[6:0]
+@28
+tb_digital_clock_top.dp
+[pattern_trace] 1
+[pattern_trace] 0

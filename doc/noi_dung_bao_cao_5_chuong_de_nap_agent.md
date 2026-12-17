@@ -1,5 +1,10 @@
 # BÁO CÁO ĐỒ ÁN THIẾT KẾ 1
 
+> Bản nội dung tham chiếu cho agent. Số liệu, vị trí hình và cách diễn đạt cần
+> thống nhất với `doc/02_bao_cao_tong_ket.md`, là bản nội dung chính.
+> Các sơ đồ hiện tại nằm trong `doc/hinh_anh_du_an/01_so_do_hien_tai/`;
+> ảnh vật lý trong `03_vat_ly_ban_cu/` chỉ để tham khảo.
+
 ## THIẾT KẾ RTL VÀ TRIỂN KHAI ASIC CORE ĐỒNG HỒ SỐ ĐA CHỨC NĂNG
 
 - **Sinh viên thực hiện:** `[Điền họ và tên]`
@@ -40,7 +45,9 @@ thay vì tạo thêm clock nội bộ.
 RTL được kiểm chứng bằng testbench tự kiểm tra trên Icarus Verilog. Kết quả
 gồm 34 trường hợp kiểm thử với 173 phép kiểm tra đều đạt. Hai top-level cũng
 vượt qua bước lint bằng Verilator và bước tổng hợp, kiểm tra cấu trúc bằng
-Yosys.
+Yosys. Mô hình tham chiếu Python đối chiếu 2.955 sự kiện với RTL, thực hiện
+73.875 phép so sánh không có sai khác. Mười một SVA không ghi nhận vi phạm
+trong các chuỗi đã chạy.
 
 Thiết kế sau đó được triển khai ở mức ASIC core bằng OpenLane 1.0.2 với PDK
 SKY130A và thư viện `sky130_fd_sc_hd`. Run chính thức tạo 1.473 ô chuẩn sau
@@ -311,7 +318,7 @@ Hệ thống phải đáp ứng các yêu cầu sau:
 
 ## 2.3. Sơ đồ khối
 
-[CHÈN HÌNH 2.1 TẠI ĐÂY — nguồn: Đối chiếu trực tiếp với `rtl/digital_clock_top.v` và các module con. Các sơ đồ có sẵn trong `README.md` và `doc/*.drawio.xml` còn ghi `MM:SS`/`an[3:0]`, nên phải cập nhật trước khi chèn]
+[CHÈN HÌNH 2.1 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/01_so_do_hien_tai/block_diagram_white.svg`; có PNG và XML draw.io cùng tên]
 
 *Hình 2.1: Sơ đồ khối hệ thống đồng hồ số.*
 
@@ -335,7 +342,7 @@ tiếp dữ liệu thời gian, báo thức, countdown, stopwatch và dữ liệ
 | Datapath | `alarm_register` | Lưu giờ báo thức `HH:MM` và cờ `alarm_en` |
 | Datapath | `countdown_timer` | Lưu và cập nhật countdown `HH:MM:SS`, `timer_running` và `timer_done` |
 | Datapath | `stopwatch` | Lưu và cập nhật stopwatch `HH:MM:SS` cùng `stopwatch_running` |
-| Datapath | Display MUX, `seven_segment_decoder`, `display_driver` | Chọn dữ liệu, giải mã BCD và quét LED 7 đoạn |
+| Khối hiển thị | Logic chọn dữ liệu trong `digital_clock_top`, `display_driver` và `seven_segment_decoder` bên trong nó | Tạo sáu chữ số BCD, giải mã đoạn và quét LED |
 | Hỗ trợ vào/timing | `button_conditioner`, `tick_generator` | Chuẩn hóa nút nhấn và tạo `tick_1hz`, `scan_tick` cho Controller và Datapath |
 
 Các tín hiệu chính từ Controller sang Datapath gồm `count_en`,
@@ -365,6 +372,12 @@ FSM ưu tiên MODE hơn NEXT nếu hai pulse xuất hiện cùng chu kỳ. Trong
 countdown, NEXT đi theo thứ tự phút → giây → giờ → phút. Đồng hồ chính
 được phép đếm trong `NORMAL_MODE` và `STOPWATCH_MODE`; trong các trạng thái
 cài đặt, `count_en=0` để giữ giá trị trong khi người dùng điều chỉnh.
+
+[CHÈN HÌNH 2.2 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/01_so_do_hien_tai/fsm_control.svg`; có PNG và XML draw.io cùng tên]
+
+*Hình 2.2: Các trạng thái và chuyển tiếp của `control_fsm`.* Mũi tên MODE
+được gộp theo nhóm; từ mọi trạng thái trong nhóm hiện tại, MODE chuyển tới
+trạng thái đầu của nhóm kế tiếp. NEXT đổi trường trong nhóm.
 
 ## 2.6. Phân xử nút STOP
 
@@ -483,6 +496,8 @@ Sau khi kích hoạt, `alarming` giữ mức 1 đến khi người dùng nhấn 
 `seven_segment_decoder` là logic tổ hợp ánh xạ BCD 0–9 sang mã
 `seg={a,b,c,d,e,f,g}` active-low. `display_driver` dùng thanh ghi chọn ba bit
 để quét sáu chữ số. Tại một thời điểm chỉ có một bit của `an` ở mức thấp.
+Decoder được gọi bên trong `display_driver`; top-level gọi `display_driver`
+và tạo sáu chữ số BCD từ giờ, phút, giây bằng phép chia và lấy phần dư cho 10.
 
 Thanh ghi `blink` đảo trạng thái tại mỗi `tick_1hz`. Dấu chấm chỉ sáng khi
 đang quét digit 4 hoặc 2 và `blink=1`, tạo hai dấu phân cách nhấp nháy giữa
@@ -537,6 +552,31 @@ Mỗi điểm kiểm tra so sánh giá trị thực tế với giá trị mong �
 watchdog timeout, testbench gọi `$fatal`, làm tiến trình trả về exit code khác
 0. Waveform được lưu trong `sim/tb_digital_clock_top.vcd`.
 
+### 4.1.1. Mô hình tham chiếu và SVA
+
+Bộ kiểm chứng trong `verification/` tạo ca định hướng và ba chuỗi ngẫu nhiên
+với seed 11, 29, 47. Mỗi seed có 481 sự kiện định hướng, 500 thao tác ngẫu
+nhiên cùng 4 lần reset; tổng cộng 985 sự kiện. `event_tb.v` đưa các sự kiện
+vào cùng DUT `digital_clock_top` và ghi dấu vết RTL. Mô hình Python tính
+trạng thái mong đợi theo quy tắc chức năng riêng, dùng `datetime` cho phép
+cộng thời gian. Bộ so sánh kiểm tra 25 trường ở mỗi bước và sáu quy tắc
+Python; độ bao phủ FSM được đo theo 9 trạng thái và 16 chuyển tiếp MODE/NEXT.
+
+Mười một SVA được `bind` vào DUT và chạy bằng Verilator `--assert` trong
+lượt mô phỏng riêng. Chúng giám sát miền giá trị, reset, chuyển ngày,
+đếm ngược hoàn tất, báo thức và quan hệ đầu ra. Phép thử với thuộc tính cố ý
+sai được công cụ phát hiện.
+
+[CHÈN HÌNH 4.1 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/01_so_do_hien_tai/verification_workflow.svg`]
+
+*Hình 4.1: Quy trình đối chiếu DUT với mô hình tham chiếu và giám sát bằng SVA.*
+
+Testbench theo sự kiện dùng `force` đưa xung nút đã xử lý và `tick_1hz` vào
+DUT. Vì vậy nó không đánh giá thời gian chống dội, bộ chia xung hay chu kỳ
+quét LED; testbench gốc vẫn dùng để kiểm tra các đường này. Mô hình tham
+chiếu là chương trình do đồ án viết, không phải chứng nhận của bên thứ ba.
+SVA được chạy trong mô phỏng, không phải chứng minh hình thức.
+
 ## 4.2. Danh sách test case
 
 | TC | Nội dung kiểm tra | Kết quả |
@@ -580,23 +620,23 @@ Tổng kết mô phỏng là **34 test case, 173 PASS và 0 FAIL**.
 
 ## 4.3. Kết quả reset và rollover
 
-Hình 4.1 thể hiện reset đưa đồng hồ về `00:00:00`, báo thức về `06:00`, tắt
+Hình 4.2 thể hiện reset đưa đồng hồ về `00:00:00`, báo thức về `06:00`, tắt
 enable và hạ `alarm_out`.
 
-[CHÈN HÌNH 4.1 TẠI ĐÂY — nguồn: `doc/simulation/01_reset.png`]
+[CHÈN HÌNH 4.2 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/01_reset.png`]
 
-*Hình 4.1: Kết quả reset đồng bộ của hệ thống.*
+*Hình 4.2: Kết quả reset đồng bộ của hệ thống.*
 
-Hình 4.2 và Hình 4.3 xác nhận carry giữa giây, phút và giờ, bao gồm rollover
+Hình 4.3 và Hình 4.4 xác nhận carry giữa giây, phút và giờ, bao gồm rollover
 qua nửa đêm.
 
-[CHÈN HÌNH 4.2 TẠI ĐÂY — nguồn: `doc/simulation/02_second_rollover.png`]
+[CHÈN HÌNH 4.3 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/02_second_rollover.png`]
 
-*Hình 4.2: Chuyển thời gian từ 00:00:59 sang 00:01:00.*
+*Hình 4.3: Chuyển thời gian từ 00:00:59 sang 00:01:00.*
 
-[CHÈN HÌNH 4.3 TẠI ĐÂY — nguồn: `doc/simulation/03_day_rollover.png`]
+[CHÈN HÌNH 4.4 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/03_day_rollover.png`]
 
-*Hình 4.3: Chuyển thời gian từ 23:59:59 sang 00:00:00.*
+*Hình 4.4: Chuyển thời gian từ 23:59:59 sang 00:00:00.*
 
 ## 4.4. Kết quả FSM và báo thức
 
@@ -606,64 +646,64 @@ chỉ được giải mã thành `inc_time_hh` hoặc `inc_time_mm` theo state h
 Về nguyên tắc điều khiển chung, state chỉ lựa chọn chức năng hoặc màn hình;
 countdown và stopwatch chỉ Start/Pause khi có STOP pulse hợp lệ.
 
-[CHÈN HÌNH 4.4 TẠI ĐÂY — nguồn: `doc/simulation/04_mode_and_next.png`]
+[CHÈN HÌNH 4.5 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/04_mode_and_next.png`]
 
-*Hình 4.4: Hoạt động của nút MODE và NEXT trong FSM.*
+*Hình 4.5: Hoạt động của nút MODE và NEXT trong FSM.*
 
 Các waveform báo thức xác nhận ba hành vi: kích hoạt tại thời điểm trùng khớp,
 STOP dừng ngay và timeout dừng sau 60 giây.
 
-[CHÈN HÌNH 4.5 TẠI ĐÂY — nguồn: `doc/simulation/05_alarm_trigger.png`]
+[CHÈN HÌNH 4.6 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/05_alarm_trigger.png`]
 
-*Hình 4.5: Báo thức kích hoạt tại thời điểm cài đặt.*
+*Hình 4.6: Báo thức kích hoạt tại thời điểm cài đặt.*
 
-[CHÈN HÌNH 4.6 TẠI ĐÂY — nguồn: `doc/simulation/06_alarm_stop.png`]
+[CHÈN HÌNH 4.7 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/06_alarm_stop.png`]
 
-*Hình 4.6: STOP dừng báo thức và suppression trong cùng phút.*
+*Hình 4.7: STOP dừng báo thức và suppression trong cùng phút.*
 
-[CHÈN HÌNH 4.7 TẠI ĐÂY — nguồn: `doc/simulation/07_alarm_timeout.png`]
+[CHÈN HÌNH 4.8 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/07_alarm_timeout.png`]
 
-*Hình 4.7: Báo thức tự dừng sau 60 giây.*
+*Hình 4.8: Báo thức tự dừng sau 60 giây.*
 
 ## 4.5. Kết quả hiển thị, countdown và stopwatch
 
-Hình 4.8 thể hiện quá trình quét từng anode và mẫu segment tương ứng. Hình 4.9
-xác nhận countdown có thể Start, Pause và hoàn tất. Hình 4.10 xác nhận
+Hình 4.9 thể hiện quá trình quét từng anode và mẫu segment tương ứng. Hình 4.10
+xác nhận countdown có thể Start, Pause và hoàn tất. Hình 4.11 xác nhận
 stopwatch Start/Pause, tiếp tục chạy nền và reset khi Pause.
 
-[CHÈN HÌNH 4.8 TẠI ĐÂY — nguồn: `doc/simulation/08_display_scan.png`]
+[CHÈN HÌNH 4.9 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/08_display_scan.png`]
 
-*Hình 4.8: Quá trình quét sáu chữ số của hiển thị 12:34:56.*
+*Hình 4.9: Quá trình quét sáu chữ số của hiển thị 12:34:56.*
 
-[CHÈN HÌNH 4.9 TẠI ĐÂY — nguồn: `doc/simulation/09_countdown_timer.png`]
+[CHÈN HÌNH 4.10 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/09_countdown_timer.png`]
 
-*Hình 4.9: Countdown Start, Pause và hoàn tất.*
+*Hình 4.10: Countdown Start, Pause và hoàn tất.*
 
-[CHÈN HÌNH 4.10 TẠI ĐÂY — nguồn: `doc/simulation/10_stopwatch.png`]
+[CHÈN HÌNH 4.11 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/10_stopwatch.png`]
 
-*Hình 4.10: Stopwatch Start/Pause, chạy nền và reset khi Pause.*
+*Hình 4.11: Stopwatch Start/Pause, chạy nền và reset khi Pause.*
 
-Hình 4.11 đối chiếu xung nút nhấn, trạng thái FSM và tín hiệu cập nhật dữ liệu
+Hình 4.12 đối chiếu xung nút nhấn, trạng thái FSM và tín hiệu cập nhật dữ liệu
 trên cùng trục thời gian. Giá trị thanh ghi thay đổi sau cạnh clock có hiệu lực,
 phù hợp với cách tổ chức mạch đồng bộ của Controller và Datapath.
 
-[CHÈN HÌNH 4.11 TẠI ĐÂY — nguồn: `doc/simulation/11_controller_datapath_timing.png`]
+[CHÈN HÌNH 4.12 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/11_controller_datapath_timing.png`]
 
-*Hình 4.11: Quan hệ thời gian giữa tín hiệu điều khiển và dữ liệu trong mô phỏng RTL.*
+*Hình 4.12: Quan hệ thời gian giữa tín hiệu điều khiển và dữ liệu trong mô phỏng RTL.*
 
-Hình 4.12 kiểm tra phép mượn giờ của bộ đếm ngược. Tại giá trị `01:00:00`,
+Hình 4.13 kiểm tra phép mượn giờ của bộ đếm ngược. Tại giá trị `01:00:00`,
 một xung `tick_1hz` đưa bộ đếm về `00:59:59` và bộ đếm vẫn tiếp tục chạy.
 
-[CHÈN HÌNH 4.12 TẠI ĐÂY — nguồn: `doc/simulation/12_countdown_hour_borrow.png`]
+[CHÈN HÌNH 4.13 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/12_countdown_hour_borrow.png`]
 
-*Hình 4.12: Bộ đếm ngược chuyển từ 01:00:00 sang 00:59:59.*
+*Hình 4.13: Bộ đếm ngược chuyển từ 01:00:00 sang 00:59:59.*
 
-Hình 4.13 kiểm tra giới hạn 24 giờ của đồng hồ bấm giờ. Khi đang chạy, giá trị
+Hình 4.14 kiểm tra giới hạn 24 giờ của đồng hồ bấm giờ. Khi đang chạy, giá trị
 `23:59:59` chuyển về `00:00:00` tại xung `tick_1hz` tiếp theo.
 
-[CHÈN HÌNH 4.13 TẠI ĐÂY — nguồn: `doc/simulation/13_stopwatch_day_rollover.png`]
+[CHÈN HÌNH 4.14 TẠI ĐÂY — nguồn: `doc/hinh_anh_du_an/02_song_mo_phong/13_stopwatch_day_rollover.png`]
 
-*Hình 4.13: Bấm giờ cuộn từ 23:59:59 về 00:00:00.*
+*Hình 4.14: Bấm giờ cuộn từ 23:59:59 về 00:00:00.*
 
 ## 4.6. Lint và synthesis generic
 
@@ -678,6 +718,19 @@ Kết quả cuối cho thấy Verilator không báo lỗi hoặc cảnh báo; Yo
 0 problems. Không có latch, multiple driver hoặc combinational loop được ghi
 nhận. Điều này xác nhận RTL vừa đạt yêu cầu chức năng trong testbench vừa có
 khả năng tổng hợp.
+
+| Chỉ tiêu kiểm chứng | Kết quả |
+|:-------------------|:--------|
+| Testbench gốc | 34 ca, 173/173 điểm kiểm tra đạt |
+| Mô hình tham chiếu | 2.955 sự kiện; 73.875 phép đối chiếu; 0 sai khác |
+| Sáu quy tắc Python | 17.730 lần kiểm tra; 0 vi phạm |
+| Bao phủ FSM | 9/9 trạng thái và 16/16 chuyển tiếp MODE/NEXT ở mỗi seed |
+| SVA | 11 thuộc tính; 0 vi phạm trong các chuỗi đã chạy; thuộc tính cố ý sai được phát hiện |
+
+Nguồn số liệu là `verification/_results/summary.json` và
+`verification/_results/sva_summary.json`. Hai loại phép kiểm tra có cách đếm
+khác nhau; không dùng tỷ số 73.875/173 để kết luận chất lượng. Độ bao phủ FSM
+chỉ áp dụng cho tập trạng thái và chuyển tiếp đã định nghĩa.
 
 # Chương 5. Tổng hợp, triển khai vật lý và đánh giá ASIC core
 
@@ -874,6 +927,8 @@ openlane/runs/RUN_2026.12.12_aux_hours_07/results/final/gds/digital_clock_asic_t
 - Điều khiển hiển thị LED 7 đoạn sáu chữ số.
 - Xử lý đúng ưu tiên STOP khi có nhiều nguồn cảnh báo.
 - Hoàn thành testbench tự kiểm tra với 173/173 điểm PASS.
+- Đối chiếu 2.955 sự kiện với mô hình tham chiếu, không có sai khác; 11 SVA
+  không ghi nhận vi phạm trong các chuỗi đã chạy.
 - Hoàn thành lint và synthesis/check cho hai top.
 - Hoàn thành core-level RTL-to-GDSII ở 50 MHz.
 - Đạt các kiểm tra timing, DRC, LVS, antenna và GDS XOR đã báo cáo.
@@ -899,7 +954,8 @@ Các giới hạn của kết quả hiện tại gồm:
 - Mô hình nguồn IR drop mới ở mức block-level.
 - Chưa có pad ring, IO/ESD, PLL/oscillator hoặc package.
 - Chưa có gate-level simulation với SDF trong testbench hiện tại.
-- Chưa có formal verification hoặc functional coverage metric.
+- Đã thống kê trạng thái và chuyển tiếp FSM, nhưng chưa đo độ bao phủ toàn bộ
+  đầu vào hoặc thực hiện chứng minh hình thức.
 - Không triển khai FPGA, không tạo bitstream và không kiểm thử trên board.
 - `alarm_out` mới là tín hiệu logic, chưa có mạch tạo âm thanh vật lý.
 
@@ -922,8 +978,10 @@ Thiết kế có thể được phát triển theo các hướng:
 
 Đồ án đã hoàn thiện thiết kế RTL cho đồng hồ số 24 giờ, bao gồm báo thức, bộ
 đếm ngược, đồng hồ bấm giờ và điều khiển LED 7 đoạn. Kết quả mô phỏng cho thấy
-34 trường hợp kiểm thử với 173 phép kiểm tra đều đạt; Verilator và Yosys không
-phát hiện lỗi cấu trúc RTL trong các bước kiểm tra đã thực hiện.
+34 trường hợp kiểm thử với 173 phép kiểm tra đều đạt. Mô hình tham chiếu đối
+chiếu 2.955 sự kiện mà không ghi nhận sai khác; 11 thuộc tính SVA không ghi
+nhận vi phạm trong các chuỗi đã chạy. Verilator và Yosys không phát hiện lỗi
+cấu trúc RTL trong các bước kiểm tra đã thực hiện.
 
 Thiết kế cũng đã được triển khai bằng OpenLane với PDK SKY130A và tạo được
 GDSII ở mức ASIC core. Các báo cáo của run chính thức cho thấy thiết kế đạt yêu

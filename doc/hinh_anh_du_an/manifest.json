@@ -1,0 +1,512 @@
+{
+  "description": "Nhóm sơ đồ là bản chính tại đây; ảnh mô phỏng và vật lý là bản sao tập trung.",
+  "groups": [
+    {
+      "folder": "01_so_do_hien_tai",
+      "title": "Sơ đồ hiện tại",
+      "status": "Dùng cho báo cáo RTL sáu chữ số hiện tại.",
+      "items": [
+        {
+          "file": "01_so_do_hien_tai/block_diagram_white.png",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/block_diagram_white.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "269dcee3e4e1944c1aee3f0976e797e7700f89d05789ca8bf5a06134c39855a0"
+        },
+        {
+          "file": "01_so_do_hien_tai/fsm_control.png",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/fsm_control.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "63ed34bbbcbb4854ccf1fca9523e3c76c0640002697303a913ed10e02e2aba9d"
+        },
+        {
+          "file": "01_so_do_hien_tai/rtl_to_gdsii.png",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/rtl_to_gdsii.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "c5e234a4d88f2200c4cf2165793eb71652b19184078eb9d246543c651023ddb6"
+        },
+        {
+          "file": "01_so_do_hien_tai/stop_arbitration.png",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/stop_arbitration.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "d121e07e2276ba9f7dced7016a11bfdae8639f25e6838500e537d9930ae5ef65"
+        },
+        {
+          "file": "01_so_do_hien_tai/verification_workflow.png",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/verification_workflow.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "4b79d723ec05f8c9a1dbc6fbf2b5df9e1d5d9db1a856ab95cdbed91e44e370dc"
+        },
+        {
+          "file": "01_so_do_hien_tai/verification_workflow_bw.png",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/verification_workflow_bw.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "7fe9fce320cbda5dfd0f804a9a11adec32b1f2ff1a15053a26a6632c040db43e"
+        },
+        {
+          "file": "01_so_do_hien_tai/block_diagram_white.svg",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/block_diagram_white.svg",
+          "kind": "hình/sơ đồ",
+          "sha256": "c6fa4bf7bda07e853435421d3fd8822c7e9ecbea37556bef9cc24af43c91c900"
+        },
+        {
+          "file": "01_so_do_hien_tai/fsm_control.svg",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/fsm_control.svg",
+          "kind": "hình/sơ đồ",
+          "sha256": "834f1d4a44f926b441a59be486d6326cce191b3c1132c3723a9d91de75fcf98b"
+        },
+        {
+          "file": "01_so_do_hien_tai/rtl_to_gdsii.svg",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/rtl_to_gdsii.svg",
+          "kind": "hình/sơ đồ",
+          "sha256": "884f50b5007661764cdb150b65088f591fc2f7ee468cdc8a5e5d0c4af4dceb24"
+        },
+        {
+          "file": "01_so_do_hien_tai/stop_arbitration.svg",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/stop_arbitration.svg",
+          "kind": "hình/sơ đồ",
+          "sha256": "28f71636c8925bb3da8fee264d0b83b29dbef4b615b6784604d3b49253d69e62"
+        },
+        {
+          "file": "01_so_do_hien_tai/verification_workflow.svg",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/verification_workflow.svg",
+          "kind": "hình/sơ đồ",
+          "sha256": "4ee2e534f935720f8f63bb49b390fc2834f57c4d534763e00b1ee9e3bb11957b"
+        },
+        {
+          "file": "01_so_do_hien_tai/verification_workflow_bw.svg",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/verification_workflow_bw.svg",
+          "kind": "hình/sơ đồ",
+          "sha256": "7a62faa657c02296860cd08dee76805b9a2f75f1b410ed519eb28f5fbabafb1d"
+        },
+        {
+          "file": "01_so_do_hien_tai/block_diagram_white.drawio.xml",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/block_diagram_white.drawio.xml",
+          "kind": "hình/sơ đồ",
+          "sha256": "b29044e066ad6b3472cb18b7eaf499fbf0bb12fd6431f843a758cc702d649024"
+        },
+        {
+          "file": "01_so_do_hien_tai/fsm_control.drawio.xml",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/fsm_control.drawio.xml",
+          "kind": "hình/sơ đồ",
+          "sha256": "2f8368fb700da440631006495b7b7969add9838dc81feb31e97c912dde1797a4"
+        },
+        {
+          "file": "01_so_do_hien_tai/rtl_to_gdsii.drawio.xml",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/rtl_to_gdsii.drawio.xml",
+          "kind": "hình/sơ đồ",
+          "sha256": "e111e4a60c5bf2d4af12b847b03b56754d902f3738925cac4df58eabb1e4ad0f"
+        },
+        {
+          "file": "01_so_do_hien_tai/stop_arbitration.drawio.xml",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/stop_arbitration.drawio.xml",
+          "kind": "hình/sơ đồ",
+          "sha256": "402f8accd81d3d14efe91867dfb6985d896093c4241fd05021e1d9d803942365"
+        },
+        {
+          "file": "01_so_do_hien_tai/verification_workflow_bw.drawio.xml",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/verification_workflow_bw.drawio.xml",
+          "kind": "hình/sơ đồ",
+          "sha256": "e99b0762736ca4b0da9827284a4e5da92577a86d7f57cff55b0d93767adbbbf2"
+        },
+        {
+          "file": "01_so_do_hien_tai/draw_block_diagram.py",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/draw_block_diagram.py",
+          "kind": "source",
+          "sha256": "50fa98c448ecf26cb38ad22d7017c8edfacc9fb55f949b0f28c23f0b17e4ebf5"
+        },
+        {
+          "file": "01_so_do_hien_tai/draw_fsm.py",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/draw_fsm.py",
+          "kind": "source",
+          "sha256": "579ed76f4f7678d5c194594b8a6c05db2e6b81ba601b9fc312d113ece9520db0"
+        },
+        {
+          "file": "01_so_do_hien_tai/draw_verification_workflow.py",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/draw_verification_workflow.py",
+          "kind": "source",
+          "sha256": "8a6045023fa52f7f46809847ffa76509ecf04f714024fd4dec4d41f48a5b850a"
+        },
+        {
+          "file": "01_so_do_hien_tai/draw_report_diagrams.py",
+          "source": "doc/hinh_anh_du_an/01_so_do_hien_tai/draw_report_diagrams.py",
+          "kind": "source",
+          "sha256": "98f939cfe1a60b3dd933cb7c5c059a4ac1bff8a5229830af75bc5ad7dc93a13d"
+        }
+      ]
+    },
+    {
+      "folder": "05_vat_ly_run_hien_tai",
+      "title": "Hình vật lý của run hiện tại",
+      "status": "Hình 5.1–5.10 từ run hiện tại; bốn hình report là bảng Word có thể sửa chữ.",
+      "items": [
+        {
+          "file": "05_vat_ly_run_hien_tai/01_synthesis_summary.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/01_synthesis_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "1fd30a82d317d68c075f3b7dac65724b226e2e89534441a51e3995d67c951f9a"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/02_floorplan_pdn.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/02_floorplan_pdn.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "aabaded07128a0efddcf1e2af36b96e732dfdbbeceb6b2a96ab67db273175895"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/03_placement.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/03_placement.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "20759bb9533e7cbe9ed23bad0a4f67345b29d66bd201f64d9a4c4a2e55adaba1"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/04_cts.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/04_cts.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "634fd2fe672d16fe6cb704e40237577fe7265d7b163c8cbc5edeb7477a945488"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/05_routing.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/05_routing.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "dec242e5b6812b659ec3bf036d19f2614982d427dc9573eca8b8a7ca49306df9"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/06_timing_summary.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/06_timing_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "d2184586e666e40113fb2e0f4dd3b75aa749f73aa3a4b3789b3e8f323dfcbc57"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/07_drc_summary.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/07_drc_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "56a4eb27cb5dc8b3e6c1770b3ea25bd73b87eac6ef1f89c5f1d834a24ba49615"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/08_lvs_summary.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/08_lvs_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "52f6e3a137d3fa32a72be0a580df02d7ccf1cdf23b493c6477743682c4a75de6"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/09_gds_overview.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/09_gds_overview.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "042ad8385ddead4d3264e23d1960b49ed5336866d2a9f544944f78ba12ff3e17"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/10_gds_zoom.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/10_gds_zoom.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "54bb258fb46a79568133f24c48efc798a8857437f0ee04a859f5139bce03c41b"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/cts_openroad.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/cts_openroad.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "fdba505b307424ec910e9067edd8836e415b1c2f913ddc78d81ef8b3a97e1dbf"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/drc_report_thuc_te.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/drc_report_thuc_te.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "029cb7c873e3ce983c0925249913003a2252b8a1f388532efa53861628197f41"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/floorplan_openroad.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/floorplan_openroad.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "00345a6be3cb060e8e11f51468da54a15064cbaa7ed6e58da7ce678532c9f908"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/lvs_report_thuc_te.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/lvs_report_thuc_te.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "5f9d4ce697f88d98a7b043c41babff6dae5e34b4d1235d3e1ff83a8d9e5b870a"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/placement_openroad.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/placement_openroad.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "6c0578713bd0c09769982b07446bde47994e20cb204ca081761c9d7ac71e0ee8"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/routing_openroad.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/routing_openroad.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "86471a3b0e117676648ca78be0324bb74f65c30cf2aed7c894d79898051936ee"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/synthesis_report_thuc_te.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/synthesis_report_thuc_te.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "a9e190365b355deabe814ee733ae436189a0b0c7e9e450084c005995369e32ed"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/timing_report_thuc_te.png",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/timing_report_thuc_te.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "a32033c1a5610604eaa9bd493811e1ad1b22112e40fcbdec63316af39fafe637"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/render_current_run.py",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/render_current_run.py",
+          "kind": "source",
+          "sha256": "4cb835327c8b3e952e30de7ecf1014bfa6882cd635319b17de4ed06b3e44a732"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/render_gds_clean.py",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/render_gds_clean.py",
+          "kind": "source",
+          "sha256": "8b31a87958304fb1579aa368a0418f3666ca34bac1c280e6ab40c1cfec603d59"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/render_report_excerpts.py",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/render_report_excerpts.py",
+          "kind": "source",
+          "sha256": "948271f1167ea15bf7128db388c25a037e232e892c633033805f0128d20412ec"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/capture_openroad.sh",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/capture_openroad.sh",
+          "kind": "source",
+          "sha256": "af0e76bd9b7b96cd9c26723f56193d594c17fc842e7e4f642b8bda2af459dbb1"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/capture_openroad.tcl",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/capture_openroad.tcl",
+          "kind": "source",
+          "sha256": "982bf99507a35189d4d5bd1d8aa8d680928d90881326d4a027c49feb8804b12c"
+        },
+        {
+          "file": "05_vat_ly_run_hien_tai/format_report_excerpts_as_tables.py",
+          "source": "doc/hinh_anh_du_an/05_vat_ly_run_hien_tai/format_report_excerpts_as_tables.py",
+          "kind": "source",
+          "sha256": "dce6427e73f00e261fda626ae8e78ca99e64791a552ea3f5d0ca360b74d80cdb"
+        }
+      ]
+    },
+    {
+      "folder": "02_song_mo_phong",
+      "title": "Dạng sóng mô phỏng",
+      "status": "Ảnh của RTL sáu chữ số; đối chiếu nội dung với chú thích hình trước khi chèn.",
+      "items": [
+        {
+          "file": "02_song_mo_phong/01_reset.png",
+          "source": "doc/simulation/01_reset.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "5d8ac434554e89b79f1a4b6f0d0e0228aaa6f45a3f58998a44f463c68ed5b113"
+        },
+        {
+          "file": "02_song_mo_phong/02_second_rollover.png",
+          "source": "doc/simulation/02_second_rollover.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "dbd84aefe6c7803d9932567b4b1c5ef0736a8a481cbfafe573fc54cde5bb690e"
+        },
+        {
+          "file": "02_song_mo_phong/03_day_rollover.png",
+          "source": "doc/simulation/03_day_rollover.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "7ec947f8ac1daf6e4e67267c48f1faaee25725b16646104e8c3d05eee8712d6f"
+        },
+        {
+          "file": "02_song_mo_phong/04_mode_and_next.png",
+          "source": "doc/simulation/04_mode_and_next.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "6a351693e6c8283e805140525cedc53cf25a0ca8322322a9188feeb1cab64329"
+        },
+        {
+          "file": "02_song_mo_phong/05_alarm_trigger.png",
+          "source": "doc/simulation/05_alarm_trigger.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "975bf004e787cb813b23ce2e9ccbb6fad2b54a817fb2423e596d3fcc5a92702f"
+        },
+        {
+          "file": "02_song_mo_phong/06_alarm_stop.png",
+          "source": "doc/simulation/06_alarm_stop.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "052fac623e65a1db66d5a7824bee9e7fdcd2b6fff98f10d149d1590f9bca6759"
+        },
+        {
+          "file": "02_song_mo_phong/07_alarm_timeout.png",
+          "source": "doc/simulation/07_alarm_timeout.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "adcc6e311cf1ea8b9a5fa898fd564533f48d0d0b6a7fbb4b0471ec36d19bb599"
+        },
+        {
+          "file": "02_song_mo_phong/08_display_scan.png",
+          "source": "doc/simulation/08_display_scan.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "3a85a90d92ec720b0797253204b44c47e5d2748e463389fb44b6edffc56cdfae"
+        },
+        {
+          "file": "02_song_mo_phong/09_countdown_timer.png",
+          "source": "doc/simulation/09_countdown_timer.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "d2bffdcd4316ffba12e703bf4043694b2601357426bfda0a26e9a1c55f4d8a3f"
+        },
+        {
+          "file": "02_song_mo_phong/10_stopwatch.png",
+          "source": "doc/simulation/10_stopwatch.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "45c8af7a854cc8a6edfa6f04af638c4f0830f5aa675bf3567a17c64022767807"
+        },
+        {
+          "file": "02_song_mo_phong/11_controller_datapath_timing.png",
+          "source": "doc/simulation/11_controller_datapath_timing.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "0fc0413f28cfe19b9f7bfdba91b5fd455d53d354a57895c13a68e9027b46e986"
+        },
+        {
+          "file": "02_song_mo_phong/12_countdown_hour_borrow.png",
+          "source": "doc/simulation/12_countdown_hour_borrow.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "1b4c1beaa22874a4b299d12fed7490b7547b305eba36030aa9d29235fff60a57"
+        },
+        {
+          "file": "02_song_mo_phong/13_stopwatch_day_rollover.png",
+          "source": "doc/simulation/13_stopwatch_day_rollover.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "226d233b2703afc4ce49d09873a1a3cf56032f21f2714bbc881af7487f2e693f"
+        },
+        {
+          "file": "02_song_mo_phong/capture_gtkwave.py",
+          "source": "doc/simulation/capture_gtkwave.py",
+          "kind": "source",
+          "sha256": "1625b3b9bd502a3f9928c17d8ea1dd406e1ce505cca3c9acc32cc68030e52fbc"
+        },
+        {
+          "file": "02_song_mo_phong/render_waveforms.py",
+          "source": "doc/simulation/render_waveforms.py",
+          "kind": "source",
+          "sha256": "55be3e4f7d330913ed562cad8f1193049f75c174aaa6fc09a1662843d0fe3de9"
+        },
+        {
+          "file": "02_song_mo_phong/view.gtkw",
+          "source": "sim/view.gtkw",
+          "kind": "source",
+          "sha256": "e24bde66456586cdc6766e7cecb874f9607ec4c4d28c96735ca3e7d3cf3800f2"
+        },
+        {
+          "file": "02_song_mo_phong/view_hhmmss.gtkw",
+          "source": "sim/view_hhmmss.gtkw",
+          "kind": "source",
+          "sha256": "be1230f76514a69d9e1572ebd774db220545beb0883760af8891c687ffa58ac9"
+        }
+      ]
+    },
+    {
+      "folder": "03_vat_ly_ban_cu",
+      "title": "Hình triển khai vật lý bản cũ",
+      "status": "THAM KHẢO: thuộc phiên bản cũ; không dùng làm bằng chứng của RTL/layout sáu chữ số hiện tại.",
+      "items": [
+        {
+          "file": "03_vat_ly_ban_cu/01_synthesis_summary.png",
+          "source": "doc/physical/01_synthesis_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "525fe59709670d6d47c8f5d7200c788db23eff9c3972a260af26387d5b30429f"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/02_floorplan_pdn.png",
+          "source": "doc/physical/02_floorplan_pdn.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "0184d8f211855e1c6a71db13799b542dbfef14e0be76d4ac71e6dc93d0094a98"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/03_placement.png",
+          "source": "doc/physical/03_placement.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "9c2ecc4b2ef512e313d86cee439941dfed995b448703c5e441489a8f7bfff360"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/04_cts.png",
+          "source": "doc/physical/04_cts.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "3584c38ec7ab571a3e9e9ffe83dcdafe66b128ceef6f07c0cd0961a56fceaace"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/05_routing.png",
+          "source": "doc/physical/05_routing.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "6c2a5873d37bc4eea71f6f4af772e155d7a17e3de18cb36800e117bece38dc10"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/06_timing_summary.png",
+          "source": "doc/physical/06_timing_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "6663215934fd2f7dc4d68b16c56e22f8702328c484978412b0addea8db128855"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/07_drc_summary.png",
+          "source": "doc/physical/07_drc_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "d42f20ef0f06e27c6e23f03a191565ff99f1d1e49311b8f9f2741cb0466285b4"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/08_lvs_summary.png",
+          "source": "doc/physical/08_lvs_summary.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "9bca3c5437970361dd6cfb39853f90882bcb941a00aa63d9c636fffa2fcbc865"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/09_gds_overview.png",
+          "source": "doc/physical/09_gds_overview.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "6bcbad8192c9caadc1fd82a85d753b5469771617c2c73082771cca26bc2687cf"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/10_gds_zoom.png",
+          "source": "doc/physical/10_gds_zoom.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "ad7909ae1b6ba1918b9b975eefb10e68a233c302f4067ee73de7ecbbed94c72d"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/render_evidence.py",
+          "source": "doc/physical/render_evidence.py",
+          "kind": "source",
+          "sha256": "9986f5a9afbe244c3594b6a1c70fd8d787c1c56a4f4e221fb92f74d4079429c8"
+        },
+        {
+          "file": "03_vat_ly_ban_cu/render_gds.py",
+          "source": "openlane/scripts/render_gds.py",
+          "kind": "source",
+          "sha256": "92f007a590bfd64951d76341d54905dab94c588fd163fd2bd9680ff499aec958"
+        }
+      ]
+    },
+    {
+      "folder": "04_so_do_cu",
+      "title": "Sơ đồ cũ",
+      "status": "THAM KHẢO: có thể ghi kích thước hiển thị hoặc cấu trúc của phiên bản cũ. Bản chính hiện nằm tại đây.",
+      "items": [
+        {
+          "file": "04_so_do_cu/digital_clock_block_diagram.png",
+          "source": "doc/hinh_anh_du_an/04_so_do_cu/digital_clock_block_diagram.png",
+          "kind": "hình/sơ đồ",
+          "sha256": "e09c4fc2076b042f1ea47c33581be2ab8701b92f7c52de2fac1e9d90062305f7"
+        },
+        {
+          "file": "04_so_do_cu/digital_clock_block_diagram.svg",
+          "source": "doc/hinh_anh_du_an/04_so_do_cu/digital_clock_block_diagram.svg",
+          "kind": "hình/sơ đồ",
+          "sha256": "67e858a8f41486f24370f3ae573da6fdfe95cc1dea23e52f80232954f14d7eda"
+        },
+        {
+          "file": "04_so_do_cu/digital_clock_block_diagram.drawio.xml",
+          "source": "doc/hinh_anh_du_an/04_so_do_cu/digital_clock_block_diagram.drawio.xml",
+          "kind": "hình/sơ đồ",
+          "sha256": "fb6873a4f6967bd89fce56f07e4e73fd023e5b3594ee2c8cf831d11679dca7c1"
+        },
+        {
+          "file": "04_so_do_cu/digital_clock_so_do.drawio.xml",
+          "source": "doc/hinh_anh_du_an/04_so_do_cu/digital_clock_so_do.drawio.xml",
+          "kind": "hình/sơ đồ",
+          "sha256": "c67eac827972f9da8ccc6b495a72798f19a0455965f5c816fbd41ef463ebaaaf"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "assets": 62,
+    "sources": 16
+  }
+}

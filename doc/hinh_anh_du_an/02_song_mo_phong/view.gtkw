@@ -1,0 +1,75 @@
+[*]
+[*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
+[*]
+[dumpfile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/tb_digital_clock_top.vcd"
+[savefile] "/home/minhtri/Digital_Clock_2.0/test/Digital-Clock/sim/view.gtkw"
+[timestart] 0
+[size] 1400 1000
+[pos] -1 -1
+*-24.000000 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] tb_digital_clock_top.
+[treeopen] tb_digital_clock_top.dut.
+@200
+-=== 1. CLOCK & RESET ===
+@28
+tb_digital_clock_top.reset_n
+tb_digital_clock_top.dut.u_tick_gen.tick_1hz
+@200
+-=== 2. NÚT BẤM / CONTROLLER ===
+@28
+tb_digital_clock_top.dut.btn_mode_pulse
+tb_digital_clock_top.dut.btn_up_pulse
+tb_digital_clock_top.dut.btn_stop_pulse
+@24
+tb_digital_clock_top.tb_state[3:0]
+@28
+tb_digital_clock_top.dut.u_fsm.count_en
+tb_digital_clock_top.dut.inc_time_hh
+tb_digital_clock_top.dut.inc_time_mm
+@200
+-=== 3. DATAPATH: GIỜ / PHÚT / GIÂY ===
+@24
+tb_digital_clock_top.tb_hh[4:0]
+tb_digital_clock_top.tb_mm[5:0]
+tb_digital_clock_top.tb_ss[5:0]
+@200
+-===4. BÁO THỨC ===
+@28
+tb_digital_clock_top.tb_alarm_en
+tb_digital_clock_top.alarm_out
+tb_digital_clock_top.dut.u_alarm_ctrl.alarm_suppressed
+@200
+-=== 5. BỘ ĐẾM NGƯỢC ===
+@24
+tb_digital_clock_top.tb_timer_hh[4:0]
+tb_digital_clock_top.tb_timer_mm[5:0]
+tb_digital_clock_top.tb_timer_ss[5:0]
+@28
+tb_digital_clock_top.tb_timer_running
+tb_digital_clock_top.tb_timer_done
+@200
+-=== 6. ĐỒNG HỒ BẤM GIỜ ===
+@24
+tb_digital_clock_top.tb_stopwatch_hh[4:0]
+tb_digital_clock_top.tb_stopwatch_mm[5:0]
+tb_digital_clock_top.tb_stopwatch_ss[5:0]
+@28
+tb_digital_clock_top.tb_stopwatch_running
+[pattern_trace] 1
+[pattern_trace] 0
+-=== 7. HIỂN THỊ HH:MM:SS / QUÉT LED ===
+@24
+tb_digital_clock_top.dut.d5[3:0]
+tb_digital_clock_top.dut.d4[3:0]
+tb_digital_clock_top.dut.d3[3:0]
+tb_digital_clock_top.dut.d2[3:0]
+tb_digital_clock_top.dut.d1[3:0]
+tb_digital_clock_top.dut.d0[3:0]
+@28
+tb_digital_clock_top.dut.u_tick_gen.scan_tick
+tb_digital_clock_top.an[5:0]
+@28
+tb_digital_clock_top.seg[6:0]
+@28
+tb_digital_clock_top.dp
+@200

@@ -35,3 +35,5 @@ openlane/reports/*-flow.log
 .DS_Store
 *~
 *.swp
+*:Zone.Identifier
+SESSION_HANDOFF_SUMMARY.txt

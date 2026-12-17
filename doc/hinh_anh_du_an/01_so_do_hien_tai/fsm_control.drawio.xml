@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="draw_fsm.py" version="24.7.17" type="device" compressed="false">
+  <diagram id="clock-fsm" name="FSM điều khiển">
+    <mxGraphModel dx="1800" dy="945" grid="1" gridSize="10" guides="1" page="1" pageWidth="1800" pageHeight="945" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;SƠ ĐỒ TRẠNG THÁI FSM ĐIỀU KHIỂN&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=25;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="1300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Theo control_fsm.v  •  9 trạng thái  •  MODE đổi nhóm  •  NEXT chọn trường" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="250" y="75" width="1300" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="group_0" value="&lt;b&gt;GIỜ HIỆN TẠI&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=14;fillColor=#FFFFFF;strokeColor=#777777;strokeWidth=1.5;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="55" y="190" width="284" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="group_1" value="&lt;b&gt;CHỈNH GIỜ&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=14;fillColor=#FFFFFF;strokeColor=#777777;strokeWidth=1.5;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="398" y="190" width="284" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="group_2" value="&lt;b&gt;BÁO THỨC&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=14;fillColor=#FFFFFF;strokeColor=#777777;strokeWidth=1.5;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="741" y="190" width="284" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="group_3" value="&lt;b&gt;ĐẾM NGƯỢC&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=14;fillColor=#FFFFFF;strokeColor=#777777;strokeWidth=1.5;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1084" y="190" width="284" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="group_4" value="&lt;b&gt;BẤM GIỜ&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=14;fillColor=#FFFFFF;strokeColor=#777777;strokeWidth=1.5;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1427" y="190" width="284" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="normal" value="&lt;b&gt;NORMAL_MODE (0)&lt;/b&gt;&lt;br&gt;Xem giờ; count_en = 1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="82" y="284" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="time_h" value="&lt;b&gt;SET_TIME_HOUR (1)&lt;/b&gt;&lt;br&gt;UP: tăng giờ" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="425" y="284" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="time_m" value="&lt;b&gt;SET_TIME_MINUTE (2)&lt;/b&gt;&lt;br&gt;UP: tăng phút" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="425" y="460" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="alarm_h" value="&lt;b&gt;SET_ALARM_HOUR (3)&lt;/b&gt;&lt;br&gt;UP: tăng giờ báo thức" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="768" y="284" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="alarm_m" value="&lt;b&gt;SET_ALARM_MINUTE (4)&lt;/b&gt;&lt;br&gt;UP: tăng phút báo thức" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="768" y="460" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="timer_m" value="&lt;b&gt;SET_TIMER_MINUTE (5)&lt;/b&gt;&lt;br&gt;UP: tăng phút" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1111" y="284" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="timer_s" value="&lt;b&gt;SET_TIMER_SECOND (6)&lt;/b&gt;&lt;br&gt;UP: tăng giây" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1111" y="422" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="timer_h" value="&lt;b&gt;SET_TIMER_HOUR (8)&lt;/b&gt;&lt;br&gt;UP: tăng giờ" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1111" y="560" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="sw" value="&lt;b&gt;STOPWATCH_MODE (7)&lt;/b&gt;&lt;br&gt;Xem bấm giờ; count_en = 1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=13;fontColor=#000000;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1454" y="284" width="230" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="ellipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="158" y="131" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="reset" value="reset_n = 0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="start" target="normal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mode_0" value="MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="normal" target="time_h">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mode_1" value="MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="time_h" target="alarm_h">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mode_2" value="MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="alarm_h" target="timer_m">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mode_3" value="MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="timer_m" target="sw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mode_4" value="MODE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sw" target="normal">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1740" y="765" />
+              <mxPoint x="45" y="765" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="next_0" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="time_h" target="time_m">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="next_1" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="time_m" target="time_h">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="next_2" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="alarm_h" target="alarm_m">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="next_3" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="alarm_m" target="alarm_h">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="next_4" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="timer_m" target="timer_s">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="next_5" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="timer_s" target="timer_h">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="next_6" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#000000;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=13;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="timer_h" target="timer_m">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note1" value="MODE từ mọi trạng thái trong nhóm hiện tại đi đến trạng thái đầu của nhóm kế tiếp." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="170" y="800" width="1460" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" value="UP tạo xung tăng ở trạng thái cài đặt; STOP, ALARM và reset bấm giờ ở ngoài FSM. MODE ưu tiên hơn NEXT." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="170" y="840" width="1460" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="note3" value="Nguồn: rtl/control_fsm.v  •  reset về NORMAL_MODE  •  không điều hướng thì giữ trạng thái" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=12;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="170" y="880" width="1460" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
